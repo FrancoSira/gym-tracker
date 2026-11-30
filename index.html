@@ -1,1389 +1,3333 @@
 <!doctype html>
+
 <html lang="it">
+
 <head>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
 <meta name="theme-color" content="#101722"><link rel="manifest" href="manifest.webmanifest"><title>Gym Tracker – Prototype</title>
+
 <style>
+
 :root{--bg:#0c121b;--panel:#141e2b;--panel2:#1a2737;--line:#26364a;--text:#edf3fa;--muted:#91a2b7;--accent:#75d5ae;--accent2:#a5e7cb;--warn:#f1c477;--danger:#f08b8b;--radius:18px;--shadow:0 12px 32px #0004}
+
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1d3445 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.sidebar{border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:26px;background:#0b121bdd;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:0 10px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8de1bd,#3d9c80);display:grid;place-items:center;color:#0c1b19;font-size:22px;font-weight:900}.brand strong{letter-spacing:.12em;font-size:14px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:2px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:var(--muted);border:0;text-align:left;padding:12px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-weight:600}.nav button.active,.nav button:hover{background:#203344;color:var(--text)}.nav .ico{width:22px;text-align:center;font-size:17px}.side-foot{margin-top:auto;padding:14px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}main{min-width:0;padding:28px clamp(18px,4vw,56px) 100px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.top h1{margin:5px 0 0;font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}.profile{border:1px solid var(--line);border-radius:99px;padding:8px 13px;color:var(--muted);font-size:12px}.page{display:none}.page.active{display:block}.muted{color:var(--muted)}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0}.card{background:linear-gradient(145deg,#172333,#121b27);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}.stat-label{color:var(--muted);font-size:12px}.stat-num{font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:8px}.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:28px 0 14px}.section-head h2{font-size:19px;margin:0;letter-spacing:-.02em}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:#10231d;font-weight:800}.btn.secondary{background:#24374a;color:var(--text);border:1px solid #38516a}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn.small{padding:8px 11px;font-size:12px}.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.hero-main{background:linear-gradient(125deg,#1d3a43,#172a3b 65%,#1a2534);position:relative;overflow:hidden}.hero-main:after{content:'✦';position:absolute;right:35px;top:18px;font-size:140px;color:#ffffff0a}.hero-main h2{font-size:28px;margin:8px 0}.hero-main p{color:#b3c6d4;max-width:520px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.chip{border:1px solid #476276;color:#c5d8e4;border-radius:99px;padding:6px 10px;font-size:11px}.progress{height:8px;background:#283849;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);border-radius:99px}.days{grid-template-columns:repeat(5,minmax(0,1fr))}.day-card{cursor:pointer;transition:.15s}.day-card:hover{transform:translateY(-2px);border-color:#52728a}.day-card strong{display:block;margin:8px 0 3px}.day-card small{color:var(--muted)}.day-icon{font-size:22px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{border:1px solid var(--line);padding:5px 9px;border-radius:99px;color:var(--muted);font-size:11px}.pill.green{color:var(--accent);border-color:#356b58;background:#173328}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.select,input[type=text],input[type=number],textarea{background:#0f1823;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.select{padding:10px 14px}.exercise-list{display:grid;gap:12px;margin-top:18px}.exercise{background:#141f2d;border:1px solid var(--line);border-radius:16px;padding:17px}.exercise h3{font-size:16px;margin:0}.exercise-meta{color:var(--muted);font-size:12px;margin-top:5px}.prescription{margin-top:12px;padding:12px;border-radius:12px;background:#0f1925;border:1px solid #25374a}.prescription h4{font-size:12px;color:var(--accent);margin:0 0 9px}.pres-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pres-item{font-size:11px;color:var(--muted)}.pres-item b{display:block;color:var(--text);font-size:13px;margin-top:3px}.set-table{width:100%;border-collapse:collapse;margin-top:12px}.set-table th{text-align:left;color:var(--muted);font-size:10px;font-weight:700;padding:7px}.set-table td{padding:6px;border-top:1px solid #243448}.set-table input{width:100%;padding:8px 7px;font-size:13px}.set-done{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#1b2b3a;color:var(--muted)}.set-done.checked{background:#1e493a;color:var(--accent);border-color:#38765d}.note{font-size:12px;color:#b5c6d6;margin-top:10px}.notice{border:1px solid #725a31;background:#352b1c;color:#f3d59e;border-radius:13px;padding:13px 15px;font-size:12px;margin:14px 0}.upload{border:1px dashed #4a657e;border-radius:18px;padding:35px;text-align:center;background:#111c29}.upload input{display:none}.upload label{display:inline-block;margin-top:12px}.file-list{display:grid;gap:10px;margin-top:16px}.file-row{display:flex;align-items:center;gap:12px;background:#101a26;border:1px solid var(--line);padding:13px;border-radius:12px}.file-icon{font-size:22px}.file-row .details{flex:1}.file-row small{display:block;color:var(--muted)}.two{grid-template-columns:1fr 1fr}.empty{padding:26px;text-align:center;color:var(--muted)}.bar{height:9px;border-radius:99px;background:#253448;overflow:hidden}.bar span{height:100%;display:block;background:var(--accent)}.mobile-nav{display:none}.footer-note{font-size:11px;color:var(--muted);margin-top:25px}.exercise-count{font-size:12px;color:var(--muted)}
+
 @media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}main{padding:20px 15px 100px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0c1522f2;border-top:1px solid var(--line);justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}.mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:3px;padding:5px}.mobile-nav button.active{color:var(--accent)}.mobile-nav span{font-size:19px}.stats{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.days{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.profile{display:none}}
+
 @media(max-width:520px){.top{margin-bottom:20px}.top h1{font-size:26px}.card{padding:16px}.hero-main h2{font-size:23px}.days{grid-template-columns:1fr 1fr}.pres-grid{grid-template-columns:repeat(2,1fr)}.exercise{padding:13px}.set-table th{font-size:9px}.set-table td{padding:4px 2px}.set-table input{padding:8px 4px;font-size:12px}.set-table th:nth-child(1){width:12%}.set-table th:nth-child(4){width:17%}}
 
+
+
 .auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 70% 0%,#1d3445 0%,transparent 60%),var(--bg)}
+
 .auth-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+
 .auth-card h1{margin:0 0 8px}.auth-card p{color:var(--muted);font-size:13px}.auth-card input{width:100%;margin:7px 0 12px}.auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.auth-message{font-size:12px;color:var(--warn);min-height:20px;margin-top:12px}.auth-card .brand{padding:0;margin-bottom:22px}.auth-card .btn{margin-top:5px}
 
+
+
 </style>
+
 </head>
+
 <body>
+
 <section class="auth-gate" id="authGate">
+
  <div class="auth-card">
+
   <div class="brand"><div class="logo">G</div><div><strong>GYM TRACKER</strong><small>PERSONAL TRAINING LOG</small></div></div>
+
   <h1>Il tuo spazio palestra</h1>
+
   <p id="authIntro">Accedi con il tuo account Gym Tracker. La registrazione è personale e non richiede Google o Microsoft.</p>
+
   <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="la tua email">
+
   <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Almeno 8 caratteri">
+
   <div class="auth-actions"><button class="btn" id="signInBtn">Accedi</button><button class="btn secondary" id="signUpBtn">Crea account</button></div>
+
   <div class="auth-actions"><button class="btn ghost small" id="demoBtn">Entra in modalità demo locale</button></div>
+
   <div class="auth-message" id="authMessage">Per attivare l'accesso cloud occorre collegare il progetto Supabase (istruzioni nel README).</div>
+
  </div>
+
 </section>
+
 <div class="app" id="mainApp">
+
 <aside class="sidebar"><div class="brand"><div class="logo">G</div><div><strong>GYM TRACKER</strong><small>PERSONAL TRAINING LOG</small></div></div>
+
 <nav class="nav" id="sideNav">
+
 <button data-page="home" class="active"><span class="ico">⌂</span>Dashboard</button><button data-page="import"><span class="ico">⇧</span>Importa scheda</button><button data-page="library"><span class="ico">▤</span>Le mie schede</button><button data-page="program"><span class="ico">▦</span>La mia programmazione</button><button data-page="diary"><span class="ico">⚒</span>Diario palestra</button><button data-page="progress"><span class="ico">⌁</span>Progressi</button>
+
 </nav><div class="side-foot"><div id="syncStatus">Inizializzazione…</div><button class="btn ghost small" id="signOutBtn" style="margin-top:10px">Esci</button></div></aside>
+
 <main>
+
 <header class="top"><div><div class="eyebrow">PERSONAL WORKOUT MANAGEMENT</div><h1 id="pageTitle">Dashboard</h1></div><div class="profile">● &nbsp; Profilo personale</div></header>
+
 <section class="page active" id="page-home">
+
 <div class="hero"><div class="card hero-main"><div class="eyebrow">PROGRAMMA ATTIVO</div><h2 id="homePlanTitle">JN Pure BB – Bullmastiff</h2><p id="homePlanMeta">Programmazione di 9 settimane organizzata in cinque giornate di allenamento e tre blocchi di progressione.</p><div class="chips"><span class="chip">9 settimane</span><span class="chip">5 giornate</span><span class="chip">3 blocchi</span></div><div class="row"><span class="muted" style="font-size:12px">Avanzamento registrato</span><b id="homeProgress">0%</b></div><div class="progress" style="margin:8px 0 18px"><span id="homeProgressBar" style="width:0%"></span></div><button class="btn" onclick="go('diary')">Apri il diario →</button></div><div class="card"><div class="eyebrow">PROSSIMO ALLENAMENTO</div><h2 style="margin:12px 0 4px">PUSH</h2><p class="muted" style="font-size:13px;margin:0 0 18px">Hypertrophy Focus</p><div class="row"><span class="muted" style="font-size:12px">Settimana selezionata</span><b id="homeWeek">1 / 9</b></div><div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">Esercizi previsti</span><b>6</b></div><button class="btn secondary" style="width:100%;margin-top:22px" onclick="go('program')">Vedi programmazione</button></div></div>
+
 <div class="grid stats"><div class="card"><div class="stat-label">Settimana corrente</div><div class="stat-num" id="statWeek">01/09</div><div class="stat-sub">Programmazione selezionata</div></div><div class="card"><div class="stat-label">Allenamenti registrati</div><div class="stat-num" id="statWorkouts">0</div><div class="stat-sub">Sessioni salvate</div></div><div class="card"><div class="stat-label">Serie registrate</div><div class="stat-num" id="statSets">0</div><div class="stat-sub">Nel diario</div></div><div class="card"><div class="stat-label">Carico totale</div><div class="stat-num" id="statVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div></div>
+
 <div class="section-head"><div><h2>Le cinque giornate</h2><p>Seleziona una giornata per consultare gli esercizi.</p></div></div><div class="grid days" id="homeDays"></div>
+
 </section>
+
 <section class="page" id="page-import">
+
   <div class="card">
+
     <div class="section-head" style="margin-top:0">
+
       <div><h2>Importa una nuova scheda</h2><p>Leggi una programmazione Excel e aggiungila all’archivio senza attivarla automaticamente.</p></div>
+
       <span class="pill">Excel</span>
+
     </div>
+
     <div class="upload">
+
       <div style="font-size:35px">⇧</div>
+
       <h3>Carica la tua programmazione</h3>
+
       <p class="muted">Seleziona un file Excel (.xlsx o .xls).</p>
+
       <input type="file" id="fileInput" accept=".xlsx,.xls">
+
       <label class="btn" for="fileInput">Seleziona file</label>
+
       <div id="uploadResult" class="muted" style="font-size:12px;margin-top:12px"></div>
+
     </div>
+
     <div class="notice">L’importatore acquisisce le righe di allenamento e conserva serie, ripetizioni, RPE e note. I carichi presenti nel file Excel vengono ignorati: i suggerimenti vengono calcolati esclusivamente dai massimali inseriti nell’app. I PDF non sono ancora supportati da questa versione.</div>
+
     <div id="importPreview"></div>
+
   </div>
+
 </section>
+
 <section class="page" id="page-library">
+
   <div class="section-head" style="margin-top:0">
+
     <div><h2>Archivio programmazioni</h2><p>Le schede disponibili. Solo quella attivata alimenta programmazione e diario.</p></div>
+
     <button class="btn secondary" onclick="go('import')">＋ Importa scheda</button>
+
   </div>
+
   <div id="libraryPlans" class="file-list"></div>
+
 </section>
+
 <section class="page" id="page-program">
+
   <div class="card">
+
     <div class="row" style="flex-wrap:wrap">
+
       <div>
+
         <div class="eyebrow">PROGRAMMA ATTIVO</div>
+
         <h2 id="programPlanTitle" style="margin:6px 0">JN Pure BB – Bullmastiff</h2>
+
         <p id="programPlanMeta" class="muted" style="font-size:12px;margin:0">9 settimane · 5 giornate · 3 blocchi</p>
+
       </div>
+
       <span class="pill green" id="programPlanStatus">Attiva</span>
+
     </div>
+
     <div class="toolbar" style="margin-top:22px">
+
       <label class="muted" for="weekSelect">Settimana</label>
+
       <select class="select" id="weekSelect"></select>
+
       <label class="muted" for="daySelect">Giornata</label>
+
       <select class="select" id="daySelect"></select>
+
     </div>
+
   </div>
+
+
 
   <div class="card" style="margin-top:16px">
+
     <div class="section-head" style="margin-top:0">
+
       <div>
+
         <h2>Massimali e peso corporeo</h2>
+
         <p class="muted">Modifica i riferimenti e premi Salva per aggiornare i carichi suggeriti in tutti i programmi.</p>
+
       </div>
+
     </div>
+
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+
       <div>
+
         <label for="maxBench">Panca piana · 1RM (kg)</label>
+
         <input class="input" type="number" id="maxBench" min="0" step="0.5" placeholder="Es. 100">
+
       </div>
+
       <div>
+
         <label for="maxPullup">Trazioni · 1RM totale (kg)</label>
+
         <input class="input" type="number" id="maxPullup" min="0" step="0.5" placeholder="Corpo + carico">
+
       </div>
+
       <div>
+
         <label for="maxSquat">Squat · 1RM (kg)</label>
+
         <input class="input" type="number" id="maxSquat" min="0" step="0.5" placeholder="Es. 140">
+
       </div>
+
       <div>
+
         <label for="maxDeadlift">Stacco da terra · 1RM (kg)</label>
+
         <input class="input" type="number" id="maxDeadlift" min="0" step="0.5" placeholder="Es. 160">
+
       </div>
+
       <div>
+
         <label for="bodyweight">Peso corporeo attuale (kg)</label>
+
         <input class="input" type="number" id="bodyweight" min="0" step="0.1" placeholder="Es. 65">
+
       </div>
+
     </div>
+
     <p class="muted" style="font-size:11px;margin:12px 0">Per le trazioni il massimale comprende il peso corporeo e l'eventuale sovraccarico.</p>
+
     <div class="row" style="justify-content:flex-start;gap:12px;flex-wrap:wrap">
+
       <button class="btn" id="saveMaxes">Salva massimali</button>
+
       <span class="muted" id="maxesSaveStatus" style="font-size:12px" aria-live="polite">Le modifiche vengono applicate solo dopo il salvataggio.</span>
+
     </div>
+
   </div>
+
+
 
   <div class="section-head">
+
     <div><h2 id="programDayTitle">PUSH</h2><p id="programPhase">Blocco settimane 1–3</p></div>
+
     <button class="btn secondary small" onclick="go('diary')">Vai al diario →</button>
+
   </div>
+
   <div id="programExercises" class="exercise-list"></div>
+
 </section>
 
+
+
 <section class="page" id="page-diary">
+
   <div class="card">
+
     <div class="row" style="flex-wrap:wrap">
+
       <div>
+
         <div class="eyebrow">SESSIONE DI ALLENAMENTO</div>
+
         <h2 style="margin:6px 0">Registra il tuo workout</h2>
+
         <p class="muted" style="font-size:12px;margin:0">
+
           Inserisci il carico e le ripetizioni realmente completate per ogni serie.
+
         </p>
+
       </div>
+
       <span class="pill green" id="diaryStatus">Sessione aperta</span>
+
     </div>
 
+
+
     <div class="toolbar" style="margin-top:18px">
+
       <label class="muted" for="diaryWeek">Settimana</label>
+
       <select class="select" id="diaryWeek"></select>
+
       <label class="muted" for="diaryDay">Allenamento</label>
+
       <select class="select" id="diaryDay"></select>
+
     </div>
+
   </div>
+
+
 
   <div id="diaryExercises" class="exercise-list"></div>
 
+
+
   <div class="row" style="margin-top:18px;flex-wrap:wrap">
+
     <button class="btn" id="saveWorkout">Salva allenamento</button>
+
     <span class="muted" style="font-size:12px">
+
       I dati vengono salvati nel tuo archivio personale.
+
     </span>
+
   </div>
+
 </section>
 
+
+
 <section class="page" id="page-progress"><div class="section-head" style="margin-top:0"><div><h2>Progressi</h2><p>Riepilogo dei dati registrati nel diario.</p></div></div><div class="grid stats"><div class="card"><div class="stat-label">Sessioni salvate</div><div class="stat-num" id="pWorkouts">0</div></div><div class="card"><div class="stat-label">Serie completate</div><div class="stat-num" id="pSets">0</div></div><div class="card"><div class="stat-label">Volume complessivo</div><div class="stat-num" id="pVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div><div class="card"><div class="stat-label">Esercizi registrati</div><div class="stat-num" id="pExercises">0</div></div></div><div class="card"><h3 style="margin-top:0">Storico allenamenti</h3><div id="history" class="file-list"><div class="empty">Non hai ancora salvato allenamenti. Vai nel Diario palestra per iniziare.</div></div></div></section>
+
 <div class="footer-note">GYM TRACKER · PROTOTIPO INTERATTIVO · NON ANCORA COLLEGATO A UN DATABASE CLOUD</div>
+
 </main></div>
+
 <nav class="mobile-nav" id="mobileNav"><button data-page="home" class="active"><span>⌂</span>Home</button><button data-page="import"><span>⇧</span>Importa</button><button data-page="library"><span>▤</span>Schede</button><button data-page="program"><span>▦</span>Programma</button><button data-page="diary"><span>⚒</span>Diario</button><button data-page="progress"><span>⌁</span>Progressi</button></nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="./config.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <script>
+
 const PLAN={"PUSH":{"title":"PUSH – Hypertrophy Focus","phases":[{"label":"1–3","exercises":[{"name":"Barbell Bench Press","prescriptions":[{"technique":null,"warmup":"2‑3","working_sets":2,"reps":"6‑6+","set_slots":[null,null,null,null],"rpe_start":8,"rpe_end":10,"rest":"3‑5 min","notes":"1a 64% 1RM 2a 67,5% 1RM","source_row":5},{"technique":null,"warmup":0,"working_sets":2,"reps":8,"set_slots":[null,null,null,null],"rpe_start":8,"rpe_end":8,"rest":"3‑5 min","notes":"\"-8% del peso\"","source_row":6}]},{"name":"Machine Shoulder Press","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Gomiti leggermente avanti, controllo totale.","source_row":7}]},{"name":"Bottom‑Half DB Fly","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Restare nella metà bassa per massima tensione.","source_row":8}]},{"name":"Dips","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Priorità alla contrazione, non al carico.","source_row":9}]},{"name":"Overhead Cable Extension (Bar)","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa opzionale in massimo allungamento.","source_row":10}]},{"name":"Cable Triceps Kickback","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":1,"reps":"12‑15","set_slots":[null,null,null,null],"rpe_start":"N/A","rpe_end":"8‑9","rest":"1‑2 min","notes":"Movimento controllato, senti il tricipite lavorare.","source_row":11}]}]},{"label":"4–6","exercises":[{"name":"Barbell Bench Press","prescriptions":[{"technique":null,"warmup":"2‑3","working_sets":2,"reps":"5-5+","set_slots":[null,null,null,null],"rpe_start":8,"rpe_end":10,"rest":"3‑5 min","notes":"1a 67,5% 1RM 2a 72,5% 1RM","source_row":5},{"technique":null,"warmup":0,"working_sets":3,"reps":8,"set_slots":[null,null,null,null],"rpe_start":8,"rpe_end":8,"rest":"3‑5 min","notes":"\"-8% del peso\"","source_row":6}]},{"name":"Machine Shoulder Press","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Gomiti leggermente avanti, controllo totale.","source_row":7}]},{"name":"Bottom‑Half DB Fly","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Restare nella metà bassa per massima tensione.","source_row":8}]},{"name":"Dips","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Priorità alla contrazione, non al carico.","source_row":9}]},{"name":"Overhead Cable Extension (Bar)","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa opzionale in massimo allungamento.","source_row":10}]},{"name":"Cable Triceps Kickback","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":1,"reps":"12‑15","set_slots":[null,null,null,null],"rpe_start":"N/A","rpe_end":"8‑9","rest":"1‑2 min","notes":"Movimento controllato, senti il tricipite lavorare.","source_row":11}]}]},{"label":"7–9","exercises":[{"name":"Barbell Bench Press","prescriptions":[{"technique":null,"warmup":"2‑3","working_sets":2,"reps":"4-4+","set_slots":[null,null,null,null],"rpe_start":8,"rpe_end":10,"rest":"3‑5 min","notes":"1a 72,5% 1RM 2a 77,5% 1RM","source_row":5},{"technique":null,"warmup":0,"working_sets":4,"reps":7,"set_slots":[null,null,null,null],"rpe_start":8,"rpe_end":8,"rest":"3‑5 min","notes":"\"-8% del peso\"","source_row":6}]},{"name":"Machine Shoulder Press","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Gomiti leggermente avanti, controllo totale.","source_row":7}]},{"name":"Bottom‑Half DB Fly","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Restare nella metà bassa per massima tensione.","source_row":8}]},{"name":"Dips","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Priorità alla contrazione, non al carico.","source_row":9}]},{"name":"Overhead Cable Extension (Bar)","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa opzionale in massimo allungamento.","source_row":10}]},{"name":"Cable Triceps Kickback","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":1,"reps":"12‑15","set_slots":[null,null,null,null],"rpe_start":"N/A","rpe_end":"8‑9","rest":"1‑2 min","notes":"Movimento controllato, senti il tricipite lavorare.","source_row":11}]}]}]},"PULL":{"title":"PULL – Hypertrophy Focus","phases":[{"label":"1–3","exercises":[{"name":"Pull-up","prescriptions":[{"technique":null,"warmup":"2‑3","working_sets":2,"reps":"6-6+","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"1a 64% 1RM 2a 67,5% 1RM","source_row":15},{"technique":null,"warmup":0,"working_sets":2,"reps":8,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":"\"-12% del peso\"","source_row":16}]},{"name":"Neutral‑Grip Seated Cable Row","prescriptions":[{"technique":"LLPs","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Spingi forte in alto e stringi le scapole.","source_row":17}]},{"name":"Cable pulldown","prescriptions":[{"technique":"LLPs","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"2‑3 min","notes":"Gomiti giù e indietro, unisci le scapole.","source_row":18}]},{"name":"Rear Delt Machine","prescriptions":[{"technique":"Myo","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa 1‑2 s in contrazione massima.","source_row":19}]},{"name":"Lateral Raise","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Priorità alla contrazione, non al carico.","source_row":20}]},{"name":"EZ‑Bar Cable Curl","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Tensione costante, movimento controllato.","source_row":21}]},{"name":"Machine Preacher Curl","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":1,"reps":"12‑15","set_slots":[null,null,null,null],"rpe_start":"N/A","rpe_end":"8‑9","rest":"1‑2 min","notes":"Controllo totale, connessione mente‑bicipite.","source_row":22}]}]},{"label":"4–6","exercises":[{"name":"Pull-up","prescriptions":[{"technique":null,"warmup":"2‑3","working_sets":2,"reps":"5-5+","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"1a 67,5% 1RM 2a 72,5% 1RM","source_row":15},{"technique":null,"warmup":0,"working_sets":3,"reps":8,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":"\"-12% del peso\"","source_row":16}]},{"name":"Neutral‑Grip Seated Cable Row","prescriptions":[{"technique":"LLPs","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Spingi forte in alto e stringi le scapole.","source_row":17}]},{"name":"Cable pulldown","prescriptions":[{"technique":"LLPs","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"2‑3 min","notes":"Gomiti giù e indietro, unisci le scapole.","source_row":18}]},{"name":"Rear Delt Machine","prescriptions":[{"technique":"Myo","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa 1‑2 s in contrazione massima.","source_row":19}]},{"name":"Lateral Raise","prescriptions":[{"technique":"Myo","warmup":null,"working_sets":null,"reps":null,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":null,"source_row":20}]},{"name":"EZ‑Bar Cable Curl","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Tensione costante, movimento controllato.","source_row":21}]},{"name":"Machine Preacher Curl","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":1,"reps":"12‑15","set_slots":[null,null,null,null],"rpe_start":"N/A","rpe_end":"8‑9","rest":"1‑2 min","notes":"Controllo totale, connessione mente‑bicipite.","source_row":22}]}]},{"label":"7–9","exercises":[{"name":"Pull-up","prescriptions":[{"technique":null,"warmup":"2‑3","working_sets":2,"reps":"4-4+","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"1a 72,5% 1RM 2a 77,5% 1RM","source_row":15},{"technique":null,"warmup":0,"working_sets":4,"reps":7,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":"\"-12% del peso\"","source_row":16}]},{"name":"Neutral‑Grip Seated Cable Row","prescriptions":[{"technique":"LLPs","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Spingi forte in alto e stringi le scapole.","source_row":17}]},{"name":"Cable pulldown","prescriptions":[{"technique":"LLPs","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"2‑3 min","notes":"Gomiti giù e indietro, unisci le scapole.","source_row":18}]},{"name":"Rear Delt Machine","prescriptions":[{"technique":"Myo","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa 1‑2 s in contrazione massima.","source_row":19}]},{"name":"Lateral Raise","prescriptions":[{"technique":null,"warmup":null,"working_sets":null,"reps":null,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":null,"source_row":20}]},{"name":"EZ‑Bar Cable Curl","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Tensione costante, movimento controllato.","source_row":21}]},{"name":"Machine Preacher Curl","prescriptions":[{"technique":"Myo","warmup":1,"working_sets":1,"reps":"12‑15","set_slots":[null,null,null,null],"rpe_start":"N/A","rpe_end":"8‑9","rest":"1‑2 min","notes":"Controllo totale, connessione mente‑bicipite.","source_row":22}]}]}]},"LEGS":{"title":"LEGS – Hypertrophy Focus","phases":[{"label":"1–3","exercises":[{"name":"Belt Squat","prescriptions":[{"technique":"Failure","warmup":"2‑4","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Controlla la discesa, leggera pausa in basso.","source_row":26}]},{"name":"Seated Leg Curl","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Spingi i talloni, massimo allungamento.","source_row":27}]},{"name":"DB Bulgarian Split Squat","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Ginocchio dietro vicino al suolo, spingi dal piede avanti.","source_row":28}]},{"name":"Leg Extension","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa in alto, contrazione massima del quadricipite.","source_row":29}]},{"name":"Machine Hip Abduction","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Massima connessione mente‑muscolo.","source_row":30}]},{"name":"Machine Hip Adduction","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Controlla il ritorno, tensione costante.","source_row":31}]},{"name":"Standing Calf Raise","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa 1‑2 s in massimo allungamento.","source_row":32}]}]},{"label":"4–6","exercises":[{"name":"Belt Squat","prescriptions":[{"technique":"Failure","warmup":"2‑4","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Controlla la discesa, leggera pausa in basso.","source_row":26}]},{"name":"Seated Leg Curl","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Spingi i talloni, massimo allungamento.","source_row":27}]},{"name":"DB Bulgarian Split Squat","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Ginocchio dietro vicino al suolo, spingi dal piede avanti.","source_row":28}]},{"name":"Leg Extension","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa in alto, contrazione massima del quadricipite.","source_row":29}]},{"name":"Machine Hip Abduction","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Massima connessione mente‑muscolo.","source_row":30}]},{"name":"Machine Hip Adduction","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Controlla il ritorno, tensione costante.","source_row":31}]},{"name":"Standing Calf Raise","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa 1‑2 s in massimo allungamento.","source_row":32}]}]},{"label":"7–9","exercises":[{"name":"Belt Squat","prescriptions":[{"technique":"Failure","warmup":"2‑4","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Controlla la discesa, leggera pausa in basso.","source_row":26}]},{"name":"Seated Leg Curl","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Spingi i talloni, massimo allungamento.","source_row":27}]},{"name":"DB Bulgarian Split Squat","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Ginocchio dietro vicino al suolo, spingi dal piede avanti.","source_row":28}]},{"name":"Leg Extension","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa in alto, contrazione massima del quadricipite.","source_row":29}]},{"name":"Machine Hip Abduction","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Massima connessione mente‑muscolo.","source_row":30}]},{"name":"Machine Hip Adduction","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Controlla il ritorno, tensione costante.","source_row":31}]},{"name":"Standing Calf Raise","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":2,"reps":"10‑12","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa 1‑2 s in massimo allungamento.","source_row":32}]}]}]},"UPPER":{"title":"UPPER – Strength Focus","phases":[{"label":"1–3","exercises":[{"name":"Barbell Bench Press","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":4,"reps":10,"set_slots":[null,null,null,null],"rpe_start":"8‑9","rpe_end":10,"rest":"3‑5 min","notes":"Pausa di 1 secondo in basso mantenendo tensione sui pettorali.","source_row":36}]},{"name":"Back Squat","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Ultimo set con rest‑pause. Riposa 3‑5 s. Sentirai molto i dorsali.","source_row":37}]},{"name":"Lateral Raise Machine","prescriptions":[{"technique":"Myo","warmup":"1‑2","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Concentrati sulla contrazione del deltoide laterale, non sul carico.","source_row":38}]},{"name":"Ercolina","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa opzionale 0,5‑1 s in massimo allungamento.","source_row":39}]},{"name":"Bayesian Cable Curl","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Inizia con il braccio più debole","source_row":40}]}]},{"label":"4–6","exercises":[{"name":"Barbell Bench Press","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":4,"reps":10,"set_slots":[null,null,null,null],"rpe_start":"8‑9","rpe_end":10,"rest":"3‑5 min","notes":"Pausa di 1 secondo in basso mantenendo tensione sui pettorali.","source_row":36}]},{"name":"Neutral‑Grip Pull-up","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":4,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Ultimo set con rest‑pause. Riposa 3‑5 s. Sentirai molto i dorsali.","source_row":37}]},{"name":"Lateral Raise Machine","prescriptions":[{"technique":"Myo","warmup":"1‑2","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Concentrati sulla contrazione del deltoide laterale, non sul carico.","source_row":38}]},{"name":"Ercolina","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa opzionale 0,5‑1 s in massimo allungamento.","source_row":39}]},{"name":"Bayesian Cable Curl","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Inizia con il braccio più debole","source_row":40}]}]},{"label":"7–9","exercises":[{"name":"Barbell Bench Press","prescriptions":[{"technique":"Failure","warmup":"2‑3","working_sets":4,"reps":10,"set_slots":[null,null,null,null],"rpe_start":"8‑9","rpe_end":10,"rest":"3‑5 min","notes":"Pausa di 1 secondo in basso mantenendo tensione sui pettorali.","source_row":36}]},{"name":"Neutral‑Grip Pull-up","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":4,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Ultimo set con rest‑pause. Riposa 3‑5 s. Sentirai molto i dorsali.","source_row":37}]},{"name":"Lateral Raise Machine","prescriptions":[{"technique":"Myo","warmup":"1‑2","working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Concentrati sulla contrazione del deltoide laterale, non sul carico.","source_row":38}]},{"name":"Ercolina","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa opzionale 0,5‑1 s in massimo allungamento.","source_row":39}]},{"name":"Bayesian Cable Curl","prescriptions":[{"technique":"Failure","warmup":1,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Inizia con il braccio più debole","source_row":40}]}]}]},"LOWER":{"title":"LOWER – Strength Focus","phases":[{"label":"1–3","exercises":[{"name":"Belt Squat","prescriptions":[{"technique":null,"warmup":"2‑4","working_sets":2,"reps":"6-6+","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"3‑5 min","notes":"1a 64% 1RM 2a 67,5% 1RM","source_row":44},{"technique":null,"warmup":0,"working_sets":2,"reps":8,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":"\"-10% del peso\"","source_row":45}]},{"name":"Lying Leg Curl","prescriptions":[{"technique":"LLPs","warmup":2,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Regola la macchina per avere il massimo allungamento in basso.","source_row":46}]},{"name":"Barbell RDL","prescriptions":[{"technique":"Failure","warmup":"2‑4","working_sets":3,"reps":"6‑8","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Mantieni tensione sugli ischiocrurali, fermati appena perdi assetto.","source_row":47}]},{"name":"Leg Extension","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"20-25","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Spingi con il collo del piede e contrai forte il quadricipite.","source_row":48}]},{"name":"Standing Calf Raise","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":2,"reps":"6‑8","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa di 1‑2 s in massimo allungamento.","source_row":49}]}]},{"label":"4–6","exercises":[{"name":"Belt Squat","prescriptions":[{"technique":null,"warmup":"2‑4","working_sets":2,"reps":"5-5+","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"3‑5 min","notes":"1a 67,5% 1RM 2a 72,5% 1RM","source_row":44},{"technique":null,"warmup":0,"working_sets":3,"reps":8,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":"\"-10% del peso\"","source_row":45}]},{"name":"Lying Leg Curl","prescriptions":[{"technique":"LLPs","warmup":2,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Regola la macchina per avere il massimo allungamento in basso.","source_row":46}]},{"name":"Barbell RDL","prescriptions":[{"technique":"Failure","warmup":"2‑4","working_sets":3,"reps":"6‑8","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Mantieni tensione sugli ischiocrurali, fermati appena perdi assetto.","source_row":47}]},{"name":"Leg Extension","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"20-25","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Spingi con il collo del piede e contrai forte il quadricipite.","source_row":48}]},{"name":"Standing Calf Raise","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":2,"reps":"6‑8","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa di 1‑2 s in massimo allungamento.","source_row":49}]}]},{"label":"7–9","exercises":[{"name":"Belt Squat","prescriptions":[{"technique":null,"warmup":"2‑4","working_sets":2,"reps":"4-4+","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"3‑5 min","notes":"1a 72,5% 1RM 2a 77,5% 1RM","source_row":44},{"technique":null,"warmup":0,"working_sets":4,"reps":7,"set_slots":[null,null,null,null],"rpe_start":null,"rpe_end":null,"rest":null,"notes":"\"-10% del peso\"","source_row":45}]},{"name":"Lying Leg Curl","prescriptions":[{"technique":"LLPs","warmup":2,"working_sets":3,"reps":"8‑10","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Regola la macchina per avere il massimo allungamento in basso.","source_row":46}]},{"name":"Barbell RDL","prescriptions":[{"technique":"Failure","warmup":"2‑4","working_sets":3,"reps":"6‑8","set_slots":[null,null,null,null],"rpe_start":"6‑7","rpe_end":"7‑8","rest":"2‑3 min","notes":"Mantieni tensione sugli ischiocrurali, fermati appena perdi assetto.","source_row":47}]},{"name":"Leg Extension","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":3,"reps":"20-25","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Spingi con il collo del piede e contrai forte il quadricipite.","source_row":48}]},{"name":"Standing Calf Raise","prescriptions":[{"technique":"Failure","warmup":"1‑2","working_sets":2,"reps":"6‑8","set_slots":[null,null,null,null],"rpe_start":"7‑8","rpe_end":"8‑9","rest":"1‑2 min","notes":"Pausa di 1‑2 s in massimo allungamento.","source_row":49}]}]}]}};
+
 const BULLMASTIFF_ID='builtin-bullmastiff';
+
 const BULLMASTIFF_META={
+
   id:BULLMASTIFF_ID,
+
   name:'JN Pure BB – Bullmastiff',
+
   type:'builtin',
+
   sourceFile:'Programmazione originale integrata',
+
   weekCount:9,
+
   dayCount:5,
+
   blockCount:3,
+
   createdAt:null
+
 };
+
 const DAYS=Object.keys(PLAN);
+
 const DAY_ICONS={PUSH:'↗',PULL:'↙',LEGS:'⌁',UPPER:'⬆',LOWER:'⬇'};
+
 let pendingImportedPlan=null;
+
 let week=1,day='PUSH',diaryWeek=1,diaryDay='PUSH';
+
 const $=id=>document.getElementById(id);const storeKey='gymTrackerPrototype_v1';
+
 function readStore(){
+
   try{
+
     const saved=JSON.parse(localStorage.getItem(storeKey))||{};
+
     const plans=Array.isArray(saved.plans)?saved.plans.slice():[];
 
+
+
     if(!plans.some(p=>p&&p.id===BULLMASTIFF_ID)){
+
       plans.unshift({...BULLMASTIFF_META});
+
     }
 
+
+
     const requestedActive=saved.activePlanId;
+
     const activePlanId=
+
       requestedActive===BULLMASTIFF_ID ||
+
       plans.some(p=>p&&p.id===requestedActive)
+
         ?requestedActive:BULLMASTIFF_ID;
 
+
+
     return {
+
       ...saved,
+
       logs:Array.isArray(saved.logs)?saved.logs:[],
+
       drafts:saved.drafts&&typeof saved.drafts==='object'?saved.drafts:{},
+
       plans,
+
       activePlanId,
+
       maxes:{
+
         bench:saved.maxes?.bench??'',
+
         pullup:saved.maxes?.pullup??'',
+
         squat:saved.maxes?.squat??'',
+
         deadlift:saved.maxes?.deadlift??''
+
       },
+
       bodyweight:saved.bodyweight??''
+
     };
+
   }catch(e){
+
     return {
+
       logs:[],
+
       drafts:{},
+
       plans:[{...BULLMASTIFF_META}],
+
       activePlanId:BULLMASTIFF_ID,
+
       maxes:{bench:'',pullup:'',squat:'',deadlift:''},
+
       bodyweight:''
+
     };
+
   }
+
 }
+
 let cloudUser=null, cloudClient=null, cloudReady=false;
+
 function writeStore(s){localStorage.setItem(storeKey,JSON.stringify(s));updateStats();if(cloudUser&&cloudClient)syncCloud(s)}
+
 async function syncCloud(data){try{const {error}=await cloudClient.from('user_workout_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;const el=document.getElementById('syncStatus');if(el)el.textContent='● Sincronizzazione cloud attiva · '+new Date().toLocaleTimeString('it-IT')}catch(e){console.error(e);const el=document.getElementById('syncStatus');if(el)el.textContent='⚠ Sincronizzazione non riuscita · dati locali conservati'}}
+
 async function activateApp(user,isDemo=false){cloudUser=user||null;document.getElementById('authGate').style.display='none';document.getElementById('mainApp').style.display='grid';if(user&&cloudClient){const {data,error}=await cloudClient.from('user_workout_data').select('data').eq('user_id',user.id).maybeSingle();if(!error&&data?.data){localStorage.setItem(storeKey,JSON.stringify(data.data))}else if(!error){await syncCloud(readStore())}else{console.error(error);alert('Accesso riuscito, ma non è stato possibile caricare i dati cloud. I dati locali restano disponibili.')}}else{const f=document.getElementById('syncStatus');if(f)f.textContent='MODALITÀ DEMO · dati solo su questo dispositivo · non sincronizzati'}refreshProgramSelectors();renderLibrary();renderHomeDays();renderProgram();renderDiary();loadMaxes();updateStats();renderProgress()}async function askGemini(prompt){
+
   if(!cloudClient||!cloudUser){
+
     throw new Error('Devi accedere con il tuo account per utilizzare Gemini.');
+
   }
+
+
 
   const {data,error}=await cloudClient.auth.getSession();
 
+
+
   if(error||!data.session){
+
     throw new Error('Sessione non valida. Effettua nuovamente l’accesso.');
+
   }
 
+
+
   const response=await fetch(
+
     'https://gym-tracker-api.f-siragusa92.workers.dev/generate',
+
     {
+
       method:'POST',
+
       headers:{
+
         'Content-Type':'application/json',
+
         'Authorization':`Bearer ${data.session.access_token}`
+
       },
+
       body:JSON.stringify({prompt})
+
     }
+
   );
+
+
 
   const result=await response.json();
 
+
+
 if(!response.ok){
+
   throw new Error(result.error||'Errore durante la comunicazione con Gemini.');
+
 }
+
+
 
 console.info('Gemini model utilizzato:', result.model || 'non indicato');
 
+
+
 return result.text;
+
 }
+
 (function initAuth(){const msg=document.getElementById('authMessage');const url=window.GYM_SUPABASE_URL||'',key=window.GYM_SUPABASE_ANON_KEY||'';if(window.supabase&&url.startsWith('https://')&&key&&key!=='INSERISCI_LA_TUA_ANON_KEY'){cloudClient=window.supabase.createClient(url,key);msg.textContent='Servizio cloud configurato. Puoi accedere o creare il tuo account.';cloudClient.auth.getSession().then(({data})=>{if(data.session)activateApp(data.session.user)});cloudClient.auth.onAuthStateChange((_event,session)=>{if(session)activateApp(session.user)})}else{document.getElementById('signInBtn').disabled=true;document.getElementById('signUpBtn').disabled=true;msg.textContent='Accesso cloud non ancora configurato. Puoi provare la demo; per attivare login e sincronizzazione segui il README.'}
+
 document.getElementById('demoBtn').addEventListener('click',()=>activateApp(null,true));
+
 document.getElementById('signUpBtn').addEventListener('click',async()=>{if(!cloudClient)return;const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(password.length<8){msg.textContent='Usa una password di almeno 8 caratteri.';return}const {error}=await cloudClient.auth.signUp({email,password});msg.textContent=error?error.message:'Account creato. Controlla la casella email per confermare la registrazione.'});
+
 document.getElementById('signInBtn').addEventListener('click',async()=>{if(!cloudClient)return;const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;const {error}=await cloudClient.auth.signInWithPassword({email,password});msg.textContent=error?error.message:'Accesso effettuato.'});
+
 })();
+
 document.addEventListener('click',async e=>{if(e.target&&e.target.id==='signOutBtn'&&cloudClient){await cloudClient.auth.signOut();cloudUser=null;document.getElementById('mainApp').style.display='none';document.getElementById('authGate').style.display='grid'}});
+
 function phaseIndex(w){return w<=3?0:w<=6?1:2}
+
 function phaseLabel(w){return ['1–3','4–6','7–9'][phaseIndex(w)]}
 
+
+
 function getStorePlan(id){
+
   const s=readStore();
+
   if(id===BULLMASTIFF_ID)return {...BULLMASTIFF_META};
+
   return s.plans.find(p=>p&&p.id===id)||null;
+
 }
+
 function getActivePlan(){
+
   const s=readStore();
+
   return getStorePlan(s.activePlanId)||{...BULLMASTIFF_META};
+
 }
+
 function getPlanName(id){
+
   return getStorePlan(id)?.name||BULLMASTIFF_META.name;
+
 }
+
 function getPlanWeekCount(plan=getActivePlan()){
+
   return plan.type==='builtin'?9:(Array.isArray(plan.weeks)?plan.weeks.length:0);
+
 }
+
 function getWeekData(plan,weekNumber){
+
   if(plan.type==='builtin')return null;
+
   return (plan.weeks||[]).find(w=>Number(w.number)===Number(weekNumber))||null;
+
 }
+
 function getDayOptionsForWeek(plan,weekNumber){
+
   if(plan.type==='builtin'){
+
     return DAYS.map(d=>({value:d,label:d}));
+
   }
+
   const w=getWeekData(plan,weekNumber);
+
   return (w?.days||[]).map(d=>({
+
     value:String(d.number),
+
     label:String(d.label||`DAY ${d.number}`)
+
   }));
+
 }
+
 function getActiveDayData(weekNumber,dayValue){
+
   const plan=getActivePlan();
+
   if(plan.type==='builtin'){
+
     const key=String(dayValue);
+
     const dayPlan=PLAN[key];
+
     if(!dayPlan)return null;
+
     const phase=dayPlan.phases[phaseIndex(Number(weekNumber))];
+
     if(!phase)return null;
+
     return {
+
       title:dayPlan.title,
+
       dayLabel:key,
+
       phaseLabel:`Blocco settimane ${phase.label}`,
+
       exercises:phase.exercises
+
     };
+
   }
+
   const w=getWeekData(plan,weekNumber);
+
   const d=(w?.days||[]).find(x=>String(x.number)===String(dayValue));
+
   if(!d)return null;
+
   return {
+
     title:d.label||`DAY ${d.number}`,
+
     dayLabel:d.label||`DAY ${d.number}`,
+
     phaseLabel:`Blocco ${w.blockIndex||1}${w.sourceLabel?` · ${w.sourceLabel}`:''}`,
+
     exercises:d.exercises||[]
+
   };
+
 }
+
 function getCurrentExercises(){
+
   return getActiveDayData(diaryWeek,diaryDay)?.exercises||[];
+
 }
+
 function draftKeyFor(planId,weekNumber,dayValue){
+
   return `${planId}::${weekNumber}::${dayValue}`;
+
 }
+
 function getDraftFor(s,planId,weekNumber,dayValue){
+
   const key=draftKeyFor(planId,weekNumber,dayValue);
+
   if(s.drafts[key])return s.drafts[key];
+
   // Compatibilità con eventuali bozze legacy di Bullmastiff.
+
   if(planId===BULLMASTIFF_ID){
+
     return s.drafts[`${weekNumber}-${dayValue}`]||{};
+
   }
+
   return {};
+
 }
+
 function getLogPlanId(log){
+
   return log.planId||BULLMASTIFF_ID;
+
 }
+
 function planDayCount(plan=getActivePlan(),weekNumber=1){
+
   return getDayOptionsForWeek(plan,weekNumber).length;
+
 }
+
 function updatePlanHeadings(){
+
   const plan=getActivePlan();
+
   const weeks=getPlanWeekCount(plan);
+
   const days=plan.type==='builtin'?5:Math.max(0,...(plan.weeks||[]).map(w=>(w.days||[]).length));
+
   const blocks=plan.type==='builtin'?3:new Set((plan.weeks||[]).map(w=>w.blockIndex)).size;
+
   const meta=`${weeks} settimane · ${days} giornate · ${blocks} blocchi`;
+
   if($('programPlanTitle'))$('programPlanTitle').textContent=plan.name;
+
   if($('programPlanMeta'))$('programPlanMeta').textContent=meta;
+
   if($('homePlanTitle'))$('homePlanTitle').textContent=plan.name;
+
   if($('homePlanMeta'))$('homePlanMeta').textContent=`Programmazione di ${weeks} settimane organizzata in ${days} giornate e ${blocks} blocchi.`;
+
 }
+
 function refreshProgramSelectors(){
+
   const plan=getActivePlan();
+
   const totalWeeks=getPlanWeekCount(plan)||1;
+
   week=Math.min(Math.max(1,Number(week)||1),totalWeeks);
+
   diaryWeek=Math.min(Math.max(1,Number(diaryWeek)||1),totalWeeks);
+
   const weekValues=Array.from({length:totalWeeks},(_,i)=>String(i+1));
+
   options($('weekSelect'),weekValues,String(week));
+
   options($('diaryWeek'),weekValues,String(diaryWeek));
 
+
+
   let programDays=getDayOptionsForWeek(plan,week);
+
   if(!programDays.some(d=>d.value===String(day)))day=programDays[0]?.value||'';
+
   options($('daySelect'),programDays,String(day));
 
+
+
   let diaryDays=getDayOptionsForWeek(plan,diaryWeek);
+
   if(!diaryDays.some(d=>d.value===String(diaryDay)))diaryDay=diaryDays[0]?.value||'';
+
   options($('diaryDay'),diaryDays,String(diaryDay));
+
   updatePlanHeadings();
+
 }
+
 function activatePlan(planId){
+
   const s=readStore();
+
   if(planId!==BULLMASTIFF_ID&&!s.plans.some(p=>p&&p.id===planId)){
+
     alert('La scheda selezionata non è disponibile nell’archivio.');
+
     return;
+
   }
+
   s.activePlanId=planId;
+
   writeStore(s);
+
   week=1;diaryWeek=1;
+
   const plan=getStorePlan(planId);
+
   const firstDay=getDayOptionsForWeek(plan,1)[0]?.value||'';
+
   day=firstDay;diaryDay=firstDay;
+
   refreshProgramSelectors();
+
   renderLibrary();
+
   renderHomeDays();
+
   renderProgram();
+
   renderDiary();
+
   updateStats();
+
   go('program');
+
 }
+
 function selectHomeDay(value){
+
   day=String(value);
+
   diaryDay=String(value);
+
   $('daySelect').value=day;
+
   $('diaryDay').value=diaryDay;
+
   go('program');
+
 }
+
 function go(page){
+
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
+
   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+
   const names={home:'Dashboard',import:'Importa scheda',library:'Le mie schede',program:'La mia programmazione',diary:'Diario palestra',progress:'Progressi'};
+
   $('pageTitle').textContent=names[page];
+
   if(page==='library')renderLibrary();
+
   if(page==='program')renderProgram();
+
   if(page==='diary')renderDiary();
+
   if(page==='progress')renderProgress();
+
   window.scrollTo({top:0,behavior:'smooth'});
+
 }
+
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+
 function options(select,values,selected){
+
   select.innerHTML=values.map(item=>{
+
     const value=typeof item==='object'?String(item.value):String(item);
+
     const label=typeof item==='object'?String(item.label):String(item);
+
     return `<option value="${esc(value)}" ${value===String(selected)?'selected':''}>${esc(label)}</option>`;
+
   }).join('');
+
 }
+
 options($('weekSelect'),Array.from({length:9},(_,i)=>String(i+1)),String(week));
+
 options($('daySelect'),DAYS,day);
+
 options($('diaryWeek'),Array.from({length:9},(_,i)=>String(i+1)),String(diaryWeek));
+
 options($('diaryDay'),DAYS,diaryDay);
 
+
+
 $('weekSelect').addEventListener('change',e=>{
+
   week=Number(e.target.value);
+
   const ds=getDayOptionsForWeek(getActivePlan(),week);
+
   if(!ds.some(d=>d.value===String(day)))day=ds[0]?.value||'';
+
   options($('daySelect'),ds,String(day));
+
   renderHomeDays();
+
   renderProgram();
+
 });
+
 $('daySelect').addEventListener('change',e=>{day=e.target.value;renderProgram()});
+
 $('diaryWeek').addEventListener('change',e=>{
+
   diaryWeek=Number(e.target.value);
+
   const ds=getDayOptionsForWeek(getActivePlan(),diaryWeek);
+
   if(!ds.some(d=>d.value===String(diaryDay)))diaryDay=ds[0]?.value||'';
+
   options($('diaryDay'),ds,String(diaryDay));
+
   renderDiary();
+
 });
+
 $('diaryDay').addEventListener('change',e=>{diaryDay=e.target.value;renderDiary()});
+
+
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+
+
 async function inspectExcelFile(file){
+
   const buffer=await file.arrayBuffer();
 
+
+
   const workbook=XLSX.read(buffer,{
+
     type:'array',
+
     cellFormula:true,
+
     cellHTML:false,
+
     cellDates:true
+
   });
 
+
+
   return workbook.SheetNames.map(name=>{
+
     const sheet=workbook.Sheets[name];
 
+
+
     const rows=XLSX.utils.sheet_to_json(sheet,{
+
       header:1,
+
       defval:null,
+
       raw:false
+
     });
+
+
 
     const formulas=[];
 
+
+
     for(const address of Object.keys(sheet)){
+
       if(address.startsWith('!'))continue;
+
+
 
       const cell=sheet[address];
 
+
+
       if(cell.f){
+
         formulas.push({
+
           cell:address,
+
           formula:cell.f,
+
           value:cell.v??null
+
         });
+
       }
+
     }
+
+
+
+    const mergeRanges=sheet['!merges']||[];
+
+
 
     return {
+
       name,
+
       range:sheet['!ref']||'A1',
+
       rows,
+
       formulas,
-      merges:(sheet['!merges']||[]).length
+
+      merges:mergeRanges.length,
+
+      mergeRanges
+
     };
+
   });
+
 }
 
+
+
 function parseTrainingSheet(sheetData){
+
   const rows=sheetData.rows||[];
 
+  const mergeRanges=sheetData.mergeRanges||[];
+
+
+
   const aliases={
-    exercise:['esercizio','exercise','movement'],
+
+    exercise:['esercizio','exercise','movement','giorno / esercizio','giorno/esercizio','giorno esercizio'],
+
+    technique:['tecnica','technique','metodo','method'],
+
+    warmup:['risc','riscaldamento','warmup','warm-up','warm up'],
+
     sets:['set','sets','serie','series'],
-    reps:['rep','reps','rip','ripetizioni','repetition'],
+
+    reps:['rep','reps','rip','ripetizioni','repetition','repetitions'],
+
+    load:['carico','load','peso','weight','kg'],
+
+    rpeStart:['rpe in','rpe iniziale','rpe start','rir in'],
+
+    rpeEnd:['rpe fin','rpe finale','rpe end','rir fin'],
+
     rpe:['rpe','rir'],
-    notes:['note','notes','tecnica','technique']
+
+    rest:['recupero','rest','pausa','rec'],
+
+    notes:['note','notes','commenti','indicazioni']
+
   };
 
+
+
   function norm(value){
+
     return String(value??'')
+
       .trim()
+
       .toLowerCase()
+
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g,'');
+
+      .replace(/[\u0300-\u036f]/g,'')
+
+      .replace(/[.]+$/g,'')
+
+      .replace(/\s+/g,' ');
+
   }
+
+
+
+  function cleanCell(value){
+
+    if(value===null||value===undefined)return null;
+
+    const text=String(value).trim();
+
+    return text===''?null:text;
+
+  }
+
+
+
   function identifyHeader(value){
+
     const v=norm(value);
 
+    if(!v)return null;
+
+
+
     for(const [field,names] of Object.entries(aliases)){
+
       if(names.includes(v))return field;
+
     }
+
+
 
     return null;
+
   }
+
+
 
   function readHeader(row,start){
+
     const fields={};
 
-    for(let j=start;j<Math.min(start+10,row.length);j++){
+    let maxCol=start;
+
+
+
+    for(let j=start;j<Math.min(start+12,row.length);j++){
+
       const field=identifyHeader(row[j]);
 
+
+
+      // Evita di invadere il blocco orizzontale successivo.
+
+      if(j>start && field==='exercise')break;
+
+
+
       if(field && fields[field]===undefined){
+
         fields[field]=j;
+
+        maxCol=j;
+
       }
+
     }
 
-    return fields.exercise!==undefined &&
+
+
+    if(
+
+      fields.exercise!==undefined &&
+
       fields.sets!==undefined &&
+
       fields.reps!==undefined
-      ?fields:null;
+
+    ){
+
+      fields.maxCol=maxCol;
+
+      return fields;
+
+    }
+
+
+
+    return null;
+
   }
 
-  // Individua automaticamente i blocchi ripetuti.
+
+
+  function isVerticallyMergedContinuation(rowIndex,colIndex){
+
+    return mergeRanges.some(m=>
+
+      m&&m.s&&m.e&&
+
+      m.s.c<=colIndex&&colIndex<=m.e.c&&
+
+      m.s.r<rowIndex&&rowIndex<=m.e.r
+
+    );
+
+  }
+
+
+
+  function matchWeekRange(text){
+
+    const m=String(text??'').trim().match(
+
+      /^(?:WEEK|SETTIMAN[AE])\s*(\d+)(?:\s*[-–‑−]\s*(\d+))?\b/i
+
+    );
+
+    if(!m)return null;
+
+    const startWeek=Number(m[1]);
+
+    const endWeek=m[2]?Number(m[2]):startWeek;
+
+    if(!Number.isInteger(startWeek)||!Number.isInteger(endWeek)||endWeek<startWeek)return null;
+
+    return {
+
+      startWeek,
+
+      endWeek,
+
+      label:String(text).trim()
+
+    };
+
+  }
+
+
+
+  // Individua automaticamente i blocchi ripetuti (anche affiancati).
+
   const blockStarts=new Set();
 
+
+
   rows.forEach(row=>{
+
+    if(!Array.isArray(row))return;
+
     row.forEach((value,col)=>{
+
       if(identifyHeader(value)==='exercise'){
+
         if(readHeader(row,col)){
+
           blockStarts.add(col);
+
         }
+
       }
+
     });
+
   });
+
+
 
   const blocks=[...blockStarts].sort((a,b)=>a-b);
 
+
+
   if(!blocks.length){
+
     return {
+
       sheet:sheetData.name,
+
       blocks:[],
+
       warnings:['Nessuna intestazione Esercizio/Set/Rep riconosciuta.']
+
     };
+
   }
 
+
+
   const result={
+
     sheet:sheetData.name,
+
     blocks:[],
+
     warnings:[]
+
   };
 
+
+
   // Analizza ciascun blocco in modo indipendente.
+
   blocks.forEach((startColumn,blockIndex)=>{
-    let currentWeek=null;
+
+    const nextBlockStart=blocks[blockIndex+1]??(startColumn+12);
+
+    let currentWeekGroup=null;
+
     let currentDay=null;
+
+    let currentExercise=null;
+
     let fields=null;
 
+
+
     const block={
+
       index:blockIndex+1,
+
       startColumn:startColumn+1,
+
+      weekGroups:[],
+
       weeks:[]
+
     };
 
+
+
     rows.forEach((row,rowIndex)=>{
-      const first=String(row[startColumn]??'').trim();
 
-      if(!first)return;
+      if(!Array.isArray(row))return;
 
-      // Riconosce l'intestazione della settimana.
-      const weekMatch=first.match(/^WEEK\s*(\d+)\b/i);
 
-      if(weekMatch){
-        currentWeek={
-          number:Number(weekMatch[1]),
-          label:first,
-          days:[]
-        };
 
-        block.weeks.push(currentWeek);
-        currentDay=null;
-        return;
-      }
+      const blockEndCol=fields
 
-      // Riconosce l'intestazione della giornata.
-      const dayMatch=first.match(/^DAY\s*(\d+)\b/i);
+        ?Math.max(fields.maxCol,nextBlockStart-1)
 
-      if(dayMatch){
-        if(!currentWeek){
-          result.warnings.push(
-            `Blocco ${blockIndex+1}, riga ${rowIndex+1}: giornata senza settimana.`
-          );
-          currentDay=null;
-          return;
-        }
+        :nextBlockStart-1;
 
-        currentDay={
-          number:Number(dayMatch[1]),
-          label:first,
-          exercises:[]
-        };
 
-        currentWeek.days.push(currentDay);
-        return;
-      }
 
-      // Aggiorna le colonne in presenza di una nuova intestazione.
+      const first=cleanCell(row[startColumn]);
+
+
+
+      // 1. Aggiorna le colonne in presenza di una nuova intestazione tabella.
+
       const detectedHeader=readHeader(row,startColumn);
 
       if(detectedHeader){
+
         fields=detectedHeader;
+
+        currentExercise=null;
+
         return;
+
       }
 
-      if(!currentWeek || !currentDay || !fields)return;
 
-      const exercise=String(row[fields.exercise]??'').trim();
 
-      if(!exercise)return;
+      // 2. Riconosce l'intestazione della settimana o del blocco settimane (es. "SETTIMANE 1-3" o "WEEK 1").
 
-      // Conserva ogni riga: non elimina le serie ripetute.
- const entry={
-   name:exercise,
-   sets:row[fields.sets]??null,
-   reps:row[fields.reps]??null,
-   rpe:fields.rpe!==undefined
-     ?row[fields.rpe]??null:null,
-   notes:fields.notes!==undefined
-     ?row[fields.notes]??null:null,
-   sourceRow:rowIndex+1
- };
+      let weekCandidate=first;
 
-      currentDay.exercises.push(entry);
+      if(!weekCandidate){
+
+        const nonEmptyInBlock=[];
+
+        for(let c=startColumn;c<=Math.min(blockEndCol,row.length-1);c++){
+
+          const val=cleanCell(row[c]);
+
+          if(val)nonEmptyInBlock.push(val);
+
+        }
+
+        if(nonEmptyInBlock.length===1){
+
+          weekCandidate=nonEmptyInBlock[0];
+
+        }
+
+      }
+
+
+
+      const weekInfo=matchWeekRange(weekCandidate);
+
+      if(weekInfo){
+
+        currentWeekGroup={
+
+          startWeek:weekInfo.startWeek,
+
+          endWeek:weekInfo.endWeek,
+
+          label:weekInfo.label,
+
+          days:[]
+
+        };
+
+        block.weekGroups.push(currentWeekGroup);
+
+        currentDay=null;
+
+        currentExercise=null;
+
+        return;
+
+      }
+
+
+
+      if(!first && !fields)return;
+
+
+
+      // Verifica se nelle colonne di prescrizione del blocco sono presenti dati.
+
+      let hasDataColumns=false;
+
+      const scanEnd=fields?fields.maxCol:Math.min(blockEndCol,row.length-1);
+
+      for(let c=startColumn+1;c<=Math.min(scanEnd,row.length-1);c++){
+
+        if(cleanCell(row[c])!==null){
+
+          hasDataColumns=true;
+
+          break;
+
+        }
+
+      }
+
+
+
+      // 3. Riconosce l'intestazione della giornata (es. "DAY 1", "UPPER 1 (...)", "LOWER 1 (...)").
+
+      const explicitDayMatch=first
+
+        ?first.match(/^(?:DAY|GIORNO|UPPER|LOWER|PUSH|PULL|LEGS|FULL\s*BODY|TOTAL\s*BODY|CHEST|BACK|SHOULDERS|ARMS)\b/i)
+
+        :null;
+
+
+
+      const setsVal=fields&&fields.sets!==undefined?cleanCell(row[fields.sets]):null;
+
+      const repsVal=fields&&fields.reps!==undefined?cleanCell(row[fields.reps]):null;
+
+
+
+      const isSectionBanner=Boolean(first) && !hasDataColumns && (
+
+        Boolean(explicitDayMatch) || Boolean(fields)
+
+      );
+
+
+
+      if((explicitDayMatch && !setsVal && !repsVal) || isSectionBanner){
+
+        if(!currentWeekGroup){
+
+          currentWeekGroup={
+
+            startWeek:1,
+
+            endWeek:1,
+
+            label:'Settimana 1',
+
+            days:[]
+
+          };
+
+          block.weekGroups.push(currentWeekGroup);
+
+        }
+
+
+
+        currentDay={
+
+          number:currentWeekGroup.days.length+1,
+
+          label:first,
+
+          exercises:[]
+
+        };
+
+
+
+        currentWeekGroup.days.push(currentDay);
+
+        currentExercise=null;
+
+        return;
+
+      }
+
+
+
+      if(!currentWeekGroup || !currentDay || !fields)return;
+
+
+
+      // 4. Legge la riga di prescrizione dell'esercizio (ignorando la colonna CARICO).
+
+      const technique=fields.technique!==undefined?cleanCell(row[fields.technique]):null;
+
+      const warmup=fields.warmup!==undefined?cleanCell(row[fields.warmup]):null;
+
+      const workingSets=setsVal;
+
+      const reps=repsVal;
+
+      const rpeStart=fields.rpeStart!==undefined
+
+        ?cleanCell(row[fields.rpeStart])
+
+        :(fields.rpe!==undefined?cleanCell(row[fields.rpe]):null);
+
+      const rpeEnd=fields.rpeEnd!==undefined
+
+        ?cleanCell(row[fields.rpeEnd])
+
+        :(fields.rpe!==undefined?cleanCell(row[fields.rpe]):null);
+
+      const rpe=fields.rpe!==undefined
+
+        ?cleanCell(row[fields.rpe])
+
+        :rpeStart;
+
+      const rest=fields.rest!==undefined?cleanCell(row[fields.rest]):null;
+
+      const notes=fields.notes!==undefined?cleanCell(row[fields.notes]):null;
+
+
+
+      const hasPrescriptionData=
+
+        workingSets!==null ||
+
+        reps!==null ||
+
+        technique!==null ||
+
+        notes!==null;
+
+
+
+      if(!hasPrescriptionData)return;
+
+
+
+      const prescription={
+
+        technique,
+
+        warmup,
+
+        working_sets:workingSets,
+
+        reps,
+
+        rpe_start:rpeStart,
+
+        rpe_end:rpeEnd,
+
+        rpe,
+
+        rest,
+
+        notes,
+
+        source_row:rowIndex+1
+
+      };
+
+
+
+      const exerciseCol=fields.exercise;
+
+      const rawName=cleanCell(row[exerciseCol]);
+
+      const mergedContinuation=isVerticallyMergedContinuation(rowIndex,exerciseCol);
+
+      const sameExerciseContinuation=
+
+        Boolean(rawName) &&
+
+        Boolean(currentExercise) &&
+
+        norm(rawName)===norm(currentExercise.name);
+
+
+
+      if(currentExercise && (mergedContinuation || !rawName || sameExerciseContinuation)){
+
+        currentExercise.prescriptions.push(prescription);
+
+        return;
+
+      }
+
+
+
+      if(!rawName)return;
+
+
+
+      currentExercise={
+
+        name:rawName,
+
+        sets:workingSets,
+
+        reps,
+
+        rpe,
+
+        notes,
+
+        sourceRow:rowIndex+1,
+
+        prescriptions:[prescription]
+
+      };
+
+
+
+      currentDay.exercises.push(currentExercise);
+
     });
 
+
+
+    // Espande eventuali intervalli (es. "SETTIMANE 1-3" -> settimane 1, 2, 3) mantenendo compatibilità.
+
+    block.weekGroups.forEach(group=>{
+
+      for(let w=group.startWeek;w<=group.endWeek;w++){
+
+        block.weeks.push({
+
+          number:w,
+
+          label:group.startWeek===group.endWeek?group.label:`WEEK ${w}`,
+
+          sourceLabel:group.label,
+
+          days:JSON.parse(JSON.stringify(group.days))
+
+        });
+
+      }
+
+    });
+
+
+
     result.blocks.push(block);
+
   });
 
+
+
   return result;
+
 }
+
+
 
 const RPE_TABLE={
+
   10:   [100,96,92,89,86,84,81,79,76,74],
+
   9.5:  [98,94,91,88,85,82,80,77,75,72],
+
   9:    [96,92,89,86,84,81,79,76,74,71],
+
   8.5:  [94,91,88,85,82,80,77,75,72,69],
+
   8:    [92,89,86,84,81,79,76,74,71,68],
+
   7.5:  [91,88,85,82,80,77,75,72,69,67],
+
   7:    [89,86,84,81,79,76,74,71,68,65],
+
   6.5:  [88,85,82,80,77,75,72,69,67,64],
+
   6:    [86,83,80,78,75,73,70,67,65,62],
+
   5.5:  [84,82,79,77,74,72,69,66,64,61],
+
   5:    [82,80,78,76,73,71,68,65,62,59],
+
   4:    [81,78,76,74,72,69,67,63,61,58]
+
 };
 
+
+
 function identifyLift(ex){
+
   const name=String(ex.name||'').toLowerCase().replace(/[–‑]/g,'-').trim();
 
+
+
   if(name.includes('bench press')||name==='bench'||name.includes('panca'))return 'bench';
+
   if(name.includes('pull-up')||name.includes('pullup')||
+
      name.includes('chin-up')||name.includes('trazioni'))return 'pullup';
 
+
+
   const squatAccessory=/belt|bulgar|split|hack|goblet|sissy/i.test(name);
+
   if(name.includes('squat')&&!squatAccessory)return 'squat';
 
+
+
   const deadliftAccessory=/romanian|rdl|rumeno/i.test(name);
+
   if((name.includes('deadlift')||name.includes('stacco'))&&!deadliftAccessory)return 'deadlift';
 
+
+
   return null;
+
 }
 
+
+
 function parseSimpleRange(value){
+
   const match=String(value??'').trim().replace(',','.').match(
+
     /^(\d+(?:\.\d+)?)\s*(?:[-–‑−]\s*(\d+(?:\.\d+)?))?\s*\+?$/
+
   );
+
+
 
   if(!match)return null;
 
+
+
   return [
+
     Number(match[1]),
+
     Number(match[2]??match[1])
+
   ];
+
 }
+
+
 
 function roundLoad(value){
+
   return Math.round(value*2)/2;
+
 }
+
+
 
 function formatLoad(value){
+
   return Number(value.toFixed(1)).toString();
+
 }
 
+
+
 function calculateSuggestedLoad(ex,p){
+
   const lift=identifyLift(ex);
+
   if(!lift)return null;
 
+
+
   const s=readStore();
+
   const max=Number(s.maxes[lift]);
+
+
 
   if(!Number.isFinite(max)||max<=0)return null;
 
+
+
   const reps=parseSimpleRange(p.reps);
+
   if(!reps||reps[0]<1||reps[1]>10)return null;
 
+
+
   const rpeStart=Number(p.rpe_start);
+
   const rpeEnd=Number(p.rpe_end||p.rpe_start);
+
+
 
   if(!Number.isFinite(rpeStart)||!Number.isFinite(rpeEnd))return null;
 
+
+
   const minRpe=Math.min(rpeStart,rpeEnd);
+
   const maxRpe=Math.max(rpeStart,rpeEnd);
+
+
 
   const percentages=[];
 
+
+
   for(let rpe=minRpe;rpe<=maxRpe+0.001;rpe+=0.5){
+
     const row=RPE_TABLE[Number(rpe.toFixed(1))];
+
     if(!row)return null;
 
+
+
     for(let rep of new Set(reps)){
+
       if(!Number.isInteger(rep)||rep<1||rep>10)return null;
+
       percentages.push(row[rep-1]);
+
     }
+
   }
+
+
 
   if(!percentages.length)return null;
 
+
+
   let loads=percentages.map(pct=>max*pct/100);
+
   let minLoad=roundLoad(Math.min(...loads));
+
   let maxLoad=roundLoad(Math.max(...loads));
 
+
+
   if(lift==='pullup'){
+
     const bw=Number(s.bodyweight);
+
     if(!Number.isFinite(bw)||bw<=0)return null;
 
+
+
     minLoad=roundLoad(minLoad-bw);
+
     maxLoad=roundLoad(maxLoad-bw);
 
+
+
     if(minLoad>=0){
+
       return `+${formatLoad(minLoad)}–+${formatLoad(maxLoad)} kg di sovraccarico`;
+
     }
+
+
 
     if(maxLoad<0){
+
       return `${formatLoad(Math.abs(maxLoad))}–${formatLoad(Math.abs(minLoad))} kg di assistenza`;
+
     }
 
+
+
     return `da ${formatLoad(Math.abs(minLoad))} kg di assistenza a +${formatLoad(maxLoad)} kg`;
+
   }
 
+
+
   return minLoad===maxLoad
+
     ?`${formatLoad(minLoad)} kg`
+
     :`${formatLoad(minLoad)}–${formatLoad(maxLoad)} kg`;
+
 }
+
+
+
 
 
 function calculateImportedLoads(ex){
+
   const lift=identifyLift(ex);
+
   if(!lift)return null;
 
+
+
   const s=readStore();
+
   const max=Number(s.maxes[lift]);
+
   if(!Number.isFinite(max)||max<=0)return null;
 
+
+
   const sets=Number(ex.sets);
+
   if(!Number.isInteger(sets)||sets<1)return null;
 
+
+
   const reps=parseSimpleRange(ex.reps);
+
   if(!reps||reps[0]<1||reps[1]>10)return null;
 
+
+
   const note=String(ex.notes||'');
+
   const baseRpe=Number(String(ex.rpe??'').replace(',','.'));
+
   if(!Number.isFinite(baseRpe))return null;
 
+
+
   let rpeValues=[];
+
   let dropPercent=0;
 
+
+
   const sequenceMatch=note.match(
+
     /rpe\s*((?:\d+(?:[.,]\d+)?\s*[-–]\s*)+\d+(?:[.,]\d+)?)/i
+
   );
+
   if(sequenceMatch){
+
     rpeValues=sequenceMatch[1]
+
       .split(/[-–]/)
+
       .map(v=>Number(v.trim().replace(',','.')));
+
   }
+
+
 
   const dropMatch=note.match(
+
     /drop(?:\s+del)?\s*(\d+(?:[.,]\d+)?)\s*%/i
+
   );
+
   if(dropMatch){
+
     dropPercent=Number(dropMatch[1].replace(',','.'));
+
     if(dropPercent<=0||dropPercent>=100)return null;
+
   }
 
+
+
   // "Ascending to" non definisce da solo la progressione tra le serie:
+
   // non viene inventata una distribuzione dell'RPE.
+
   if(/ascending\s+to/i.test(note))return null;
+
+
 
   if(!rpeValues.length)rpeValues=Array(sets).fill(baseRpe);
 
+
+
   if(dropPercent){
+
     if(lift==='pullup'||rpeValues.length!==sets-1)return null;
+
   }else{
+
     if(rpeValues.length>sets)return null;
+
     while(rpeValues.length<sets){
+
       rpeValues.push(rpeValues[rpeValues.length-1]);
+
     }
+
   }
+
+
 
   const bw=Number(s.bodyweight);
+
   if(lift==='pullup'&&(!Number.isFinite(bw)||bw<=0))return null;
 
+
+
   const results=[];
+
   for(let i=0;i<sets;i++){
+
     const previous=results[i-1];
 
+
+
     if(dropPercent&&i===sets-1){
+
       const factor=1-dropPercent/100;
+
       results.push({
+
         set:i+1,rpe:null,
+
         minLoad:roundLoad(previous.minLoad*factor),
+
         maxLoad:roundLoad(previous.maxLoad*factor),
+
         drop:dropPercent
+
       });
+
       continue;
+
     }
+
+
 
     const rpe=rpeValues[i];
+
     const row=RPE_TABLE[Number(rpe.toFixed(1))];
+
     if(!row)return null;
 
+
+
     const percentages=[];
+
     for(let rep=reps[0];rep<=reps[1];rep++){
+
       if(!Number.isInteger(rep)||rep<1||rep>10)return null;
+
       percentages.push(row[rep-1]);
+
     }
+
+
 
     const loads=percentages.map(pct=>max*pct/100);
+
     let minLoad=roundLoad(Math.min(...loads));
+
     let maxLoad=roundLoad(Math.max(...loads));
 
+
+
     if(lift==='pullup'){
+
       minLoad=roundLoad(minLoad-bw);
+
       maxLoad=roundLoad(maxLoad-bw);
+
     }
+
     results.push({set:i+1,rpe,minLoad,maxLoad,drop:0});
+
   }
+
+
 
   return {lift,sets:results};
+
 }
+
 function formatImportedLoad(setResult,lift){
+
   const a=setResult.minLoad,b=setResult.maxLoad;
+
   const fmt=v=>formatLoad(Math.abs(v));
+
   if(lift==='pullup'){
+
     if(a>=0)return a===b?`+${fmt(a)} kg`:`+${fmt(a)}–+${fmt(b)} kg`;
+
     if(b<0)return a===b?`${fmt(a)} kg assistenza`:`${fmt(b)}–${fmt(a)} kg assistenza`;
+
     return `da ${fmt(a)} kg assistenza a +${fmt(b)} kg`;
+
   }
+
   return a===b?`${fmt(a)} kg`:`${fmt(a)}–${fmt(b)} kg`;
+
 }
+
 function importedExerciseMarkup(ex,idx,mode){
-  const setCount=Math.max(0,Math.min(Number(ex.sets)||0,12));
-  const loadData=calculateImportedLoads(ex);
-  let loadMarkup='';
-  if(loadData){
-    loadMarkup=`<div class="note"><b>CARICO SUGGERITO</b><br>${
-      loadData.sets.map(x=>`Serie ${x.set}: ${formatImportedLoad(x,loadData.lift)}${x.drop?` · drop ${x.drop}%`:''}`).join(' · ')
-    }</div>`;
+
+  if(Array.isArray(ex.prescriptions)&&ex.prescriptions.length>0){
+
+    const ps=ex.prescriptions;
+
+    return `<article class="exercise">
+
+      <div class="row">
+
+        <div>
+
+          <h3>${esc(ex.name)}</h3>
+
+          <div class="exercise-meta">${ps.length>1?ps.length+' prescrizioni / blocchi':(ps[0].technique||'Esercizio')}</div>
+
+        </div>
+
+        <span class="pill">${String(idx+1).padStart(2,'0')}</span>
+
+      </div>
+
+      ${ps.map((p,pi)=>{
+
+        const n=Number(p.working_sets)||0;
+
+        const suggestedLoad=calculateSuggestedLoad(ex,p);
+
+        const legacyLoad=!suggestedLoad?calculateImportedLoads({
+
+          name:ex.name,
+
+          sets:p.working_sets,
+
+          reps:p.reps,
+
+          rpe:p.rpe??p.rpe_start,
+
+          notes:p.notes
+
+        }):null;
+
+        let loadMarkup='';
+
+        if(suggestedLoad){
+
+          loadMarkup=`<div class="note">CARICO SUGGERITO: <b>${esc(suggestedLoad)}</b></div>`;
+
+        }else if(legacyLoad){
+
+          loadMarkup=`<div class="note"><b>CARICO SUGGERITO</b><br>${
+
+            legacyLoad.sets.map(x=>`Serie ${x.set}: ${formatImportedLoad(x,legacyLoad.lift)}${x.drop?` · drop ${x.drop}%`:''}`).join(' · ')
+
+          }</div>`;
+
+        }
+
+        return `<div class="prescription">
+
+          <h4>${ps.length>1?'PROTOCOLLO '+(pi+1):'PRESCRIZIONE'}</h4>
+
+          <div class="pres-grid">
+
+            <div class="pres-item">Serie riscaldamento<b>${esc(p.warmup??'—')}</b></div>
+
+            <div class="pres-item">Serie allenanti<b>${esc(p.working_sets??'Da verificare')}</b></div>
+
+            <div class="pres-item">Ripetizioni<b>${esc(p.reps??'Da verificare')}</b></div>
+
+            <div class="pres-item">Recupero<b>${esc(p.rest??'—')}</b></div>
+
+            <div class="pres-item">Tecnica<b>${esc(p.technique??'—')}</b></div>
+
+            <div class="pres-item">RPE iniziale<b>${esc(p.rpe_start??'—')}</b></div>
+
+            <div class="pres-item">RPE finale<b>${esc(p.rpe_end??'—')}</b></div>
+
+            <div class="pres-item">Riga Excel<b>${esc(p.source_row??'—')}</b></div>
+
+          </div>
+
+          ${loadMarkup}
+
+          ${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}
+
+          ${mode==='diary'&&n>0?`
+
+            <table class="set-table">
+
+              <thead><tr><th>Serie</th><th>Kg</th><th>Rip.</th><th>Fatta</th></tr></thead>
+
+              <tbody>${Array.from({length:Math.max(0,Math.min(n,12))},(_,si)=>`
+
+                <tr>
+
+                  <td>${si+1}</td>
+
+                  <td><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="kg" data-ex="${idx}" data-p="${pi}" data-s="${si}" data-field="weight"></td>
+
+                  <td><input type="number" min="0" step="1" inputmode="numeric" placeholder="rip." data-ex="${idx}" data-p="${pi}" data-s="${si}" data-field="reps"></td>
+
+                  <td><button class="set-done" data-ex="${idx}" data-p="${pi}" data-s="${si}" aria-label="Segna serie completata">✓</button></td>
+
+                </tr>`).join('')}
+
+              </tbody>
+
+            </table>`:''}
+
+        </div>`;
+
+      }).join('')}
+
+    </article>`;
+
   }
+
+
+
+  const setCount=Math.max(0,Math.min(Number(ex.sets)||0,12));
+
+  const loadData=calculateImportedLoads(ex);
+
+  let loadMarkup='';
+
+  if(loadData){
+
+    loadMarkup=`<div class="note"><b>CARICO SUGGERITO</b><br>${
+
+      loadData.sets.map(x=>`Serie ${x.set}: ${formatImportedLoad(x,loadData.lift)}${x.drop?` · drop ${x.drop}%`:''}`).join(' · ')
+
+    }</div>`;
+
+  }
+
   const rpeText=ex.rpe===null||ex.rpe===undefined||ex.rpe===''?'—':String(ex.rpe);
+
   return `<article class="exercise">
+
     <div class="row">
+
       <div>
+
         <h3>${esc(ex.name)}</h3>
+
         <div class="exercise-meta">Esercizio ${String(idx+1).padStart(2,'0')}</div>
+
       </div>
+
       <span class="pill">${esc(ex.sets??'—')} serie</span>
+
     </div>
+
     <div class="prescription">
+
       <div class="pres-grid">
+
         <div class="pres-item">Serie allenanti<b>${esc(ex.sets??'Da verificare')}</b></div>
+
         <div class="pres-item">Ripetizioni<b>${esc(ex.reps??'Da verificare')}</b></div>
+
         <div class="pres-item">RPE<b>${esc(rpeText)}</b></div>
+
         <div class="pres-item">Riga Excel<b>${esc(ex.sourceRow??'—')}</b></div>
+
       </div>
+
       ${loadMarkup}
+
       ${ex.notes?`<div class="note">${esc(ex.notes)}</div>`:''}
+
       ${mode==='diary'&&setCount>0?`
+
         <table class="set-table">
+
           <thead><tr><th>Serie</th><th>Kg</th><th>Rip.</th><th>Fatta</th></tr></thead>
+
           <tbody>${Array.from({length:setCount},(_,si)=>`
+
             <tr>
+
               <td>${si+1}</td>
+
               <td><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="kg" data-ex="${idx}" data-p="0" data-s="${si}" data-field="weight"></td>
+
               <td><input type="number" min="0" step="1" inputmode="numeric" placeholder="rip." data-ex="${idx}" data-p="0" data-s="${si}" data-field="reps"></td>
+
               <td><button class="set-done" data-ex="${idx}" data-p="0" data-s="${si}" aria-label="Segna serie completata">✓</button></td>
+
             </tr>`).join('')}
+
           </tbody>
+
         </table>`:''}
+
     </div>
+
   </article>`;
+
 }
+
+
 
 function exerciseMarkup(ex,idx,mode){
+
   let ps=ex.prescriptions;
 
+
+
   return `<article class="exercise">
+
     <div class="row">
+
       <div>
+
         <h3>${esc(ex.name)}</h3>
+
         <div class="exercise-meta">${ps.length>1?ps.length+' prescrizioni / blocchi':(ps[0].technique||'Esercizio')}</div>
+
       </div>
+
       <span class="pill">${String(idx+1).padStart(2,'0')}</span>
+
     </div>
 
+
+
     ${ps.map((p,pi)=>{
+
       let n=Number(p.working_sets)||0;
+
       let suggestedLoad=calculateSuggestedLoad(ex,p);
 
+
+
       return `<div class="prescription">
+
         <h4>${ps.length>1?'PROTOCOLLO '+(pi+1):'PRESCRIZIONE'}</h4>
 
+
+
         <div class="pres-grid">
+
           <div class="pres-item">Serie riscaldamento<b>${esc(p.warmup||'—')}</b></div>
+
           <div class="pres-item">Serie allenanti<b>${esc(p.working_sets??'Da verificare')}</b></div>
+
           <div class="pres-item">Ripetizioni<b>${esc(p.reps||'Da verificare')}</b></div>
+
           <div class="pres-item">Recupero<b>${esc(p.rest||'—')}</b></div>
+
           <div class="pres-item">Tecnica<b>${esc(p.technique||'—')}</b></div>
+
           <div class="pres-item">RPE iniziale<b>${esc(p.rpe_start||'—')}</b></div>
+
           <div class="pres-item">RPE finale<b>${esc(p.rpe_end||'—')}</b></div>
+
         </div>
+
+
 
         ${suggestedLoad?`<div class="note">CARICO SUGGERITO: <b>${esc(suggestedLoad)}</b></div>`:''}
 
+
+
         ${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}
 
+
+
         ${mode==='diary'?`
+
           <table class="set-table">
+
             <thead>
+
               <tr><th>Serie</th><th>Kg</th><th>Rip.</th><th>Fatta</th></tr>
+
             </thead>
+
             <tbody>
+
               ${Array.from({length:Math.max(0,Math.min(n,12))},(_,si)=>`
+
                 <tr>
+
                   <td>${si+1}</td>
+
                   <td><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="kg" data-ex="${idx}" data-p="${pi}" data-s="${si}" data-field="weight"></td>
+
                   <td><input type="number" min="0" step="1" inputmode="numeric" placeholder="rip." data-ex="${idx}" data-p="${pi}" data-s="${si}" data-field="reps"></td>
+
                   <td><button class="set-done" data-ex="${idx}" data-p="${pi}" data-s="${si}" aria-label="Segna serie completata">✓</button></td>
+
                 </tr>
+
               `).join('')}
+
             </tbody>
+
           </table>
+
         `:''}
+
       </div>`;
+
     }).join('')}
+
   </article>`;
+
 }
+
 function renderProgram(){
+
   const plan=getActivePlan();
+
   const dayData=getActiveDayData(week,day);
+
   const totalWeeks=getPlanWeekCount(plan);
+
   updatePlanHeadings();
+
   $('programDayTitle').textContent=dayData?.title||'Giornata non disponibile';
+
   $('programPhase').textContent=dayData
+
     ?`Settimana ${week} · ${dayData.phaseLabel} · ${dayData.exercises.length} esercizi`
+
     :'Seleziona una giornata disponibile.';
+
   $('programExercises').innerHTML=dayData
+
     ?dayData.exercises.map((e,i)=>plan.type==='builtin'
+
       ?exerciseMarkup(e,i,'view')
+
       :importedExerciseMarkup(e,i,'view')).join('')
+
     :'<div class="empty">Nessun esercizio disponibile per questa giornata.</div>';
+
 }
+
+
 
 function renderDiary(){
+
   const plan=getActivePlan();
+
   const dayData=getActiveDayData(diaryWeek,diaryDay);
 
+
+
   $('diaryExercises').innerHTML=dayData
+
     ?dayData.exercises.map((e,i)=>plan.type==='builtin'
+
       ?exerciseMarkup(e,i,'diary')
+
       :importedExerciseMarkup(e,i,'diary')).join('')
+
     :'<div class="empty">Nessun esercizio disponibile per questa giornata.</div>';
+
+
 
   $('diaryStatus').textContent=`${plan.name} · Settimana ${diaryWeek} · ${dayData?.dayLabel||diaryDay}`;
 
+
+
   const s=readStore();
+
   const draft=getDraftFor(s,plan.id,diaryWeek,diaryDay);
 
+
+
   document.querySelectorAll('#diaryExercises input[data-field]').forEach(inp=>{
+
     const k=`${inp.dataset.ex}-${inp.dataset.p}-${inp.dataset.s}-${inp.dataset.field}`;
+
     if(draft[k]!==undefined)inp.value=draft[k];
+
   });
+
+
 
   document.querySelectorAll('#diaryExercises .set-done').forEach(btn=>{
+
     const k=`${btn.dataset.ex}-${btn.dataset.p}-${btn.dataset.s}-done`;
+
     if(draft[k])btn.classList.add('checked');
+
     btn.addEventListener('click',()=>{
+
       btn.classList.toggle('checked');
+
       saveDraft();
+
     });
+
   });
+
+
 
   document.querySelectorAll('#diaryExercises input[data-field]').forEach(inp=>{
+
     inp.addEventListener('input',saveDraft);
+
   });
+
 }
+
+
 
 function loadMaxes(){
+
   const s=readStore();
+
+
 
   $('maxBench').value=s.maxes.bench;
+
   $('maxPullup').value=s.maxes.pullup;
+
   $('maxSquat').value=s.maxes.squat;
+
   $('maxDeadlift').value=s.maxes.deadlift;
+
   $('bodyweight').value=s.bodyweight;
+
 }
 
+
+
 function saveMaxes(){
+
   const s=readStore();
 
+
+
   s.maxes={
+
     bench:$('maxBench').value.trim(),
+
     pullup:$('maxPullup').value.trim(),
+
     squat:$('maxSquat').value.trim(),
+
     deadlift:$('maxDeadlift').value.trim()
+
   };
+
+
 
   s.bodyweight=$('bodyweight').value.trim();
 
+
+
   writeStore(s);
 
+
+
   // Ricalcola i carichi suggeriti in programmazione e diario usando i nuovi valori salvati.
+
   renderProgram();
+
   renderDiary();
+
   $('maxesSaveStatus').textContent='Massimali salvati. Carichi suggeriti aggiornati.';
+
 }
+
+
 
 $('saveMaxes').addEventListener('click',saveMaxes);
 
+
+
 function saveDraft(){
+
   const s=readStore();
+
   const plan=getActivePlan();
+
   const key=draftKeyFor(plan.id,diaryWeek,diaryDay);
+
   s.drafts[key]=s.drafts[key]||{};
+
   document.querySelectorAll('#diaryExercises input[data-field]').forEach(inp=>{
+
     s.drafts[key][`${inp.dataset.ex}-${inp.dataset.p}-${inp.dataset.s}-${inp.dataset.field}`]=inp.value;
+
   });
+
   document.querySelectorAll('#diaryExercises .set-done').forEach(btn=>{
+
     s.drafts[key][`${btn.dataset.ex}-${btn.dataset.p}-${btn.dataset.s}-done`]=btn.classList.contains('checked');
+
   });
+
   writeStore(s);
+
 }
+
+
 
 function saveWorkout(){
+
   const s=readStore();
+
   const plan=getActivePlan();
+
   const dayData=getActiveDayData(diaryWeek,diaryDay);
+
   if(!dayData){
+
     alert('La giornata selezionata non è disponibile.');
+
     return;
+
   }
+
   const draft=getDraftFor(s,plan.id,diaryWeek,diaryDay);
+
   const exercises=dayData.exercises||[];
+
   const sets=[];
 
+
+
   document.querySelectorAll('#diaryExercises input[data-field="weight"]').forEach(inp=>{
+
     const exIndex=Number(inp.dataset.ex);
+
     const setIndex=Number(inp.dataset.s);
+
     const prefix=`${inp.dataset.ex}-${inp.dataset.p}-${inp.dataset.s}`;
+
     const repsInput=document.querySelector(
+
       `#diaryExercises input[data-ex="${inp.dataset.ex}"][data-p="${inp.dataset.p}"][data-s="${inp.dataset.s}"][data-field="reps"]`
+
     );
+
     const reps=repsInput?.value||'';
+
     const done=!!draft[`${prefix}-done`];
+
     if(inp.value!==''||reps!==''||done){
+
       sets.push({
+
         exercise:exercises[exIndex]?.name||'Esercizio non identificato',
+
         weight:Number(inp.value)||0,
+
         reps:Number(reps)||0,
+
         done
+
       });
+
     }
+
   });
+
+
 
   if(!sets.length){
+
     alert('Inserisci almeno un carico o una ripetizione prima di salvare.');
+
     return;
+
   }
+
+
 
   const existing=s.logs.findIndex(x=>
+
     getLogPlanId(x)===plan.id &&
+
     Number(x.week)===Number(diaryWeek) &&
+
     String(x.day)===String(diaryDay)
+
   );
+
   const log={
+
     planId:plan.id,
+
     planName:plan.name,
+
     week:diaryWeek,
+
     day:diaryDay,
+
     dayLabel:dayData.dayLabel,
+
     date:new Date().toISOString(),
+
     sets
+
   };
+
   if(existing>=0)s.logs[existing]=log;
+
   else s.logs.push(log);
 
+
+
   writeStore(s);
+
   alert('Allenamento salvato nel diario della scheda selezionata.');
+
   go('progress');
+
 }
+
 $('saveWorkout').addEventListener('click',saveWorkout);
 
+
+
 function updateStats(){
+
   const s=readStore();
+
   const logs=s.logs;
+
   const sets=logs.flatMap(x=>x.sets||[]);
+
   const volume=sets.reduce((a,x)=>a+(Number(x.weight)||0)*(Number(x.reps)||0),0);
+
   const plan=getActivePlan();
+
   const totalWeeks=getPlanWeekCount(plan)||1;
+
   const totalSessions=plan.type==='builtin'
+
     ?totalWeeks*5
+
     :(plan.weeks||[]).reduce((n,w)=>n+(w.days||[]).length,0)||1;
+
   const activeLogs=logs.filter(x=>getLogPlanId(x)===plan.id);
+
   const pct=Math.min(100,Math.round(activeLogs.length/totalSessions*100));
 
+
+
   $('statWorkouts').textContent=logs.length;
+
   $('statSets').textContent=sets.length;
+
   $('statVolume').textContent=Math.round(volume).toLocaleString('it-IT');
+
   $('homeProgress').textContent=pct+'%';
+
   $('homeProgressBar').style.width=pct+'%';
+
   $('pWorkouts').textContent=logs.length;
+
   $('pSets').textContent=sets.length;
+
   $('pVolume').textContent=Math.round(volume).toLocaleString('it-IT');
+
   $('pExercises').textContent=new Set(sets.map(x=>x.exercise)).size;
+
   $('statWeek').textContent=String(week).padStart(2,'0')+'/'+String(totalWeeks).padStart(2,'0');
+
   $('homeWeek').textContent=week+' / '+totalWeeks;
+
   updatePlanHeadings();
+
 }
+
 function renderProgress(){
+
   updateStats();
+
   const logs=readStore().logs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+
   $('history').innerHTML=logs.length?logs.map(l=>{
+
     const planName=l.planName||getPlanName(getLogPlanId(l));
+
     const dayLabel=l.dayLabel||l.day;
+
     return `<div class="file-row">
+
       <div class="file-icon">🏋</div>
+
       <div class="details">
+
         <b>${esc(planName)} · Settimana ${esc(l.week)} · ${esc(dayLabel)}</b>
+
         <small>${new Date(l.date).toLocaleString('it-IT')} · ${(l.sets||[]).length} serie registrate</small>
+
       </div>
+
       <span class="pill green">Salvato</span>
+
     </div>`;
+
   }).join(''):'<div class="empty">Non hai ancora salvato allenamenti. Vai nel Diario palestra per iniziare.</div>';
+
 }
+
 function renderHomeDays(){
+
   const plan=getActivePlan();
+
   const days=getDayOptionsForWeek(plan,week);
+
   $('homeDays').innerHTML=days.map(d=>{
+
     const title=plan.type==='builtin'
+
       ?(PLAN[d.value]?.title.split('–')[1]||'')
+
       :'Programmazione importata';
-    const icon=DAY_ICONS[d.value]||'🏋';
+
+    const labelUpper=String(d.label||'').toUpperCase();
+
+    const matchedIconKey=Object.keys(DAY_ICONS).find(k=>labelUpper.startsWith(k));
+
+    const icon=DAY_ICONS[d.value]||DAY_ICONS[matchedIconKey]||'🏋';
+
     return `<div class="card day-card" onclick="selectHomeDay('${esc(d.value)}')">
+
       <div class="day-icon">${icon}</div>
+
       <strong>${esc(d.label)}</strong>
+
       <small>${esc(title)}</small>
+
     </div>`;
+
   }).join('');
+
 }
+
 function renderLibrary(){
+
   const s=readStore();
+
   const plans=s.plans.slice().sort((a,b)=>{
+
     if(a.id===BULLMASTIFF_ID)return -1;
+
     if(b.id===BULLMASTIFF_ID)return 1;
+
     return String(a.createdAt||'').localeCompare(String(b.createdAt||''));
+
   });
+
   $('libraryPlans').innerHTML=plans.map(plan=>{
+
     const isActive=s.activePlanId===plan.id;
+
     const weeks=plan.type==='builtin'?9:(plan.weeks||[]).length;
+
     const dayCount=plan.type==='builtin'?5:Math.max(0,...(plan.weeks||[]).map(w=>(w.days||[]).length));
+
     const blocks=plan.type==='builtin'?3:new Set((plan.weeks||[]).map(w=>w.blockIndex)).size;
+
     const exerciseCount=plan.type==='builtin'
+
       ?30
+
       :(plan.weeks||[]).reduce((n,w)=>n+(w.days||[]).reduce((m,d)=>m+(d.exercises||[]).length,0),0);
+
     return `<article class="card">
+
       <div class="row" style="flex-wrap:wrap">
+
         <div>
+
           <div class="eyebrow">${plan.type==='builtin'?'PROGRAMMA INTEGRATO':'SCHEDA IMPORTATA'}</div>
+
           <h2 style="margin:7px 0">${esc(plan.name)}</h2>
+
           <div class="muted" style="font-size:12px">File: ${esc(plan.sourceFile||'Programmazione integrata')}</div>
+
         </div>
+
         <span class="pill ${isActive?'green':''}">${isActive?'Attiva':'Disponibile'}</span>
+
       </div>
+
       <div class="grid stats" style="margin-bottom:0">
+
         <div><div class="stat-label">Durata</div><b>${weeks} settimane</b></div>
+
         <div><div class="stat-label">Giornate max.</div><b>${dayCount}</b></div>
+
         <div><div class="stat-label">Blocchi</div><b>${blocks}</b></div>
+
         <div><div class="stat-label">Voci esercizio</div><b>${exerciseCount}</b></div>
+
       </div>
+
       <div class="row" style="margin-top:16px;flex-wrap:wrap">
+
         <button class="btn ${isActive?'secondary':''}" data-activate-plan="${esc(plan.id)}" ${isActive?'disabled':''}>${isActive?'Scheda attiva':'Attiva scheda'}</button>
+
         ${isActive?'<span class="muted" style="font-size:12px">Programmazione e diario utilizzano questa scheda.</span>':''}
+
       </div>
+
     </article>`;
+
   }).join('');
+
 }
+
 $('libraryPlans').addEventListener('click',e=>{
+
   const button=e.target.closest('[data-activate-plan]');
+
   if(button&&!button.disabled)activatePlan(button.dataset.activatePlan);
+
 });
 
-function validateImportedExercise(ex){
+
+
+function isValidRpeValue(raw){
+
+  const rpe=String(raw??'').trim();
+
+  if(rpe===''||/^(?:n\/?a|[-–‑−—])$/i.test(rpe))return true;
+
+  if(Number.isFinite(Number(rpe.replace(',','.'))))return true;
+
+  return Boolean(parseSimpleRange(rpe));
+
+}
+
+
+
+function validatePrescription(p){
+
   const flags=[];
-  const setCount=Number(ex.sets);
+
+  const setCount=Number(p.working_sets??p.sets);
+
   if(!Number.isInteger(setCount)||setCount<1)flags.push('serie da verificare');
-  const reps=String(ex.reps??'').trim();
+
+  const reps=String(p.reps??'').trim();
+
   if(reps.toUpperCase()!=='AMRAP'&&!parseSimpleRange(reps))flags.push('ripetizioni da verificare');
-  const rpe=String(ex.rpe??'').trim();
-  if(rpe!==''&&!Number.isFinite(Number(rpe.replace(',','.'))))flags.push('RPE da verificare');
+
+  if(!isValidRpeValue(p.rpe_start)||!isValidRpeValue(p.rpe_end)||!isValidRpeValue(p.rpe)){
+
+    flags.push('RPE da verificare');
+
+  }
+
   return flags;
+
 }
+
+
+
+function validateImportedExercise(ex){
+
+  if(Array.isArray(ex.prescriptions)&&ex.prescriptions.length>0){
+
+    const allFlags=new Set();
+
+    ex.prescriptions.forEach(p=>validatePrescription(p).forEach(f=>allFlags.add(f)));
+
+    return [...allFlags];
+
+  }
+
+  return validatePrescription(ex);
+
+}
+
 function normalizeImportedPlan(parsed,fileName){
+
   const weeks=[];
+
   const warnings=[...(parsed.warnings||[])];
+
   (parsed.blocks||[]).forEach((block,blockIndex)=>{
+
     (block.weeks||[]).forEach(sourceWeek=>{
+
       const number=weeks.length+1;
+
       const days=(sourceWeek.days||[]).map(day=>({
+
         number:Number(day.number),
+
         label:day.label||`DAY ${day.number}`,
-        exercises:(day.exercises||[]).map(ex=>({
-          name:String(ex.name||'').trim(),
-          sets:ex.sets??null,
-          reps:ex.reps??null,
-          rpe:ex.rpe??null,
-          notes:ex.notes??null,
-          sourceRow:ex.sourceRow??null
-        })).filter(ex=>ex.name)
+
+        exercises:(day.exercises||[]).map(ex=>{
+
+          const rawPrescriptions=Array.isArray(ex.prescriptions)&&ex.prescriptions.length
+
+            ?ex.prescriptions
+
+            :[{
+
+              technique:ex.technique??null,
+
+              warmup:ex.warmup??null,
+
+              working_sets:ex.sets??null,
+
+              reps:ex.reps??null,
+
+              rpe_start:ex.rpe_start??ex.rpe??null,
+
+              rpe_end:ex.rpe_end??ex.rpe??null,
+
+              rpe:ex.rpe??null,
+
+              rest:ex.rest??null,
+
+              notes:ex.notes??null,
+
+              source_row:ex.sourceRow??null
+
+            }];
+
+
+
+          const prescriptions=rawPrescriptions.map(p=>({
+
+            technique:p.technique??null,
+
+            warmup:p.warmup??null,
+
+            working_sets:p.working_sets??p.sets??null,
+
+            reps:p.reps??null,
+
+            rpe_start:p.rpe_start??p.rpe??null,
+
+            rpe_end:p.rpe_end??p.rpe??null,
+
+            rpe:p.rpe??p.rpe_start??null,
+
+            rest:p.rest??null,
+
+            notes:p.notes??null,
+
+            source_row:p.source_row??ex.sourceRow??null
+
+          }));
+
+
+
+          const primary=prescriptions[0]||{};
+
+
+
+          return {
+
+            name:String(ex.name||'').trim(),
+
+            sets:primary.working_sets??ex.sets??null,
+
+            reps:primary.reps??ex.reps??null,
+
+            rpe:primary.rpe??ex.rpe??null,
+
+            notes:primary.notes??ex.notes??null,
+
+            sourceRow:primary.source_row??ex.sourceRow??null,
+
+            prescriptions
+
+          };
+
+        }).filter(ex=>ex.name)
+
       })).filter(day=>day.exercises.length);
+
       if(days.length){
+
         weeks.push({
+
           number,
+
           label:`WEEK ${number}`,
-          sourceLabel:sourceWeek.label||`WEEK ${sourceWeek.number}`,
+
+          sourceLabel:sourceWeek.sourceLabel||sourceWeek.label||`WEEK ${sourceWeek.number}`,
+
           sourceWeekNumber:sourceWeek.number,
+
           blockIndex:blockIndex+1,
+
           days
+
         });
+
       }
+
     });
+
   });
+
   const cleanName=String(fileName||'Programmazione').replace(/\.[^.]+$/,'');
+
   const review=[];
+
   weeks.forEach(w=>w.days.forEach(d=>d.exercises.forEach(ex=>{
+
     const flags=validateImportedExercise(ex);
+
     if(flags.length)review.push({
+
       week:w.number,day:d.label,exercise:ex.name,flags
+
     });
+
   })));
+
   return {
+
     name:cleanName,
+
     sourceFile:fileName,
+
     type:'imported',
+
     weeks,
+
     warnings,
+
     review,
+
     createdAt:new Date().toISOString()
+
   };
+
 }
+
 function renderImportPreview(plan){
+
   const target=$('importPreview');
+
   if(!plan){target.innerHTML='';return;}
+
   const dayCount=plan.weeks.reduce((n,w)=>n+w.days.length,0);
+
   const exerciseCount=plan.weeks.reduce((n,w)=>n+w.days.reduce((m,d)=>m+d.exercises.length,0),0);
+
   const reviewHtml=plan.review.length
+
     ?`<div class="notice"><b>${plan.review.length} voci da controllare manualmente.</b><br>${plan.review.slice(0,8).map(x=>`Settimana ${x.week} · ${esc(x.day)} · ${esc(x.exercise)}: ${esc(x.flags.join(', '))}`).join('<br>')}${plan.review.length>8?'<br>…altre voci nella scheda':''}</div>`
+
     :'<div class="notice">Non sono state rilevate anomalie evidenti nei campi serie/ripetizioni/RPE. Controlla comunque l’anteprima prima di salvare.</div>';
+
   const warningsHtml=plan.warnings.length
+
     ?`<div class="notice">${plan.warnings.map(esc).join('<br>')}</div>`:'';
-  const sample=plan.weeks.flatMap(w=>w.days.flatMap(d=>d.exercises.map(ex=>({
-    week:w.number,day:d.label,ex
-  })))).slice(0,6);
+
+  const sample=plan.weeks.flatMap(w=>w.days.flatMap(d=>d.exercises.flatMap(ex=>{
+
+    const ps=Array.isArray(ex.prescriptions)&&ex.prescriptions.length?ex.prescriptions:[ex];
+
+    return ps.map((p,pi)=>({
+
+      week:w.number,
+
+      day:d.label,
+
+      name:ps.length>1?`${ex.name} (Prot. ${pi+1})`:ex.name,
+
+      sets:p.working_sets??p.sets??'—',
+
+      reps:p.reps??'—',
+
+      rpe:p.rpe_start&&p.rpe_end&&String(p.rpe_start)!==String(p.rpe_end)
+
+        ?`${p.rpe_start} → ${p.rpe_end}`
+
+        :(p.rpe_start??p.rpe??'—')
+
+    }));
+
+  }))).slice(0,8);
+
   const sampleHtml=`<div style="overflow-x:auto;margin:12px 0"><table class="set-table">
+
     <thead><tr><th>Settimana</th><th>Giornata</th><th>Esercizio</th><th>Serie</th><th>Rip.</th><th>RPE</th></tr></thead>
-    <tbody>${sample.map(x=>`<tr><td>${x.week}</td><td>${esc(x.day)}</td><td>${esc(x.ex.name)}</td><td>${esc(x.ex.sets??'—')}</td><td>${esc(x.ex.reps??'—')}</td><td>${esc(x.ex.rpe??'—')}</td></tr>`).join('')}</tbody>
+
+    <tbody>${sample.map(x=>`<tr><td>${x.week}</td><td>${esc(x.day)}</td><td>${esc(x.name)}</td><td>${esc(x.sets)}</td><td>${esc(x.reps)}</td><td>${esc(x.rpe)}</td></tr>`).join('')}</tbody>
+
   </table></div>`;
+
   target.innerHTML=`<div class="card" style="margin-top:16px">
+
     <div class="section-head" style="margin-top:0"><div><h2>Anteprima importazione</h2><p>La scheda verrà aggiunta all’archivio, ma non sarà attivata automaticamente.</p></div><span class="pill green">Lettura completata</span></div>
+
     <label for="importPlanName">Nome della scheda</label>
+
     <input id="importPlanName" type="text" style="width:100%;margin:7px 0 14px" value="${esc(plan.name)}">
+
     <div class="grid stats" style="margin:0 0 12px">
+
       <div><div class="stat-label">Settimane</div><b>${plan.weeks.length}</b></div>
+
       <div><div class="stat-label">Giornate totali</div><b>${dayCount}</b></div>
+
       <div><div class="stat-label">Voci esercizio</div><b>${exerciseCount}</b></div>
+
       <div><div class="stat-label">Da verificare</div><b>${plan.review.length}</b></div>
+
     </div>
+
     ${warningsHtml}${sampleHtml}${reviewHtml}
+
     <p class="muted" style="font-size:12px">I carichi originali del file non vengono conservati né utilizzati. Sono importati solo esercizi, serie, ripetizioni, RPE e note.</p>
+
     <div class="row" style="flex-wrap:wrap">
+
       <button class="btn" id="saveImportedPlan">Aggiungi all’archivio</button>
+
       <button class="btn secondary" id="cancelImportedPlan">Annulla</button>
+
     </div>
+
   </div>`;
+
   $('saveImportedPlan').addEventListener('click',saveImportedPlan);
+
   $('cancelImportedPlan').addEventListener('click',()=>{
+
     pendingImportedPlan=null;
+
     renderImportPreview(null);
+
     $('uploadResult').textContent='Anteprima annullata.';
+
     $('fileInput').value='';
+
   });
+
 }
+
 function saveImportedPlan(){
+
   if(!pendingImportedPlan)return;
+
   const name=$('importPlanName').value.trim()||pendingImportedPlan.name;
+
   const s=readStore();
+
   const id=`import-${Date.now().toString(36)}`;
+
   const plan={
+
     ...pendingImportedPlan,
+
     id,
+
     name,
+
     type:'imported',
+
     weekCount:pendingImportedPlan.weeks.length,
+
     dayCount:Math.max(0,...pendingImportedPlan.weeks.map(w=>w.days.length)),
+
     blockCount:new Set(pendingImportedPlan.weeks.map(w=>w.blockIndex)).size
+
   };
+
   s.plans.push(plan);
+
   // L'importazione non modifica activePlanId: l'attivazione resta manuale.
+
   writeStore(s);
+
   pendingImportedPlan=null;
+
   renderImportPreview(null);
+
   $('uploadResult').textContent='Scheda aggiunta correttamente all’archivio.';
+
   $('fileInput').value='';
+
   renderLibrary();
+
   alert('Scheda salvata nell’archivio. Per usarla nel diario, attivala da “Le mie schede”.');
+
   go('library');
+
 }
+
 async function handleImportFile(file){
+
   pendingImportedPlan=null;
+
   renderImportPreview(null);
+
   if(!file)return;
+
   if(!/\.(xlsx|xls)$/i.test(file.name)){
+
     $('uploadResult').textContent='Formato non supportato. Seleziona un file Excel .xlsx o .xls.';
+
     return;
+
   }
+
   $('uploadResult').textContent=`Lettura di ${file.name}…`;
+
   try{
+
     const sheets=await inspectExcelFile(file);
+
     let parsed=null;
+
     for(const sheet of sheets){
+
       const candidate=parseTrainingSheet(sheet);
+
       if(candidate.blocks?.some(b=>b.weeks?.length)){
+
         parsed=candidate;
+
         break;
+
       }
+
     }
+
     if(!parsed)throw new Error('Non è stata individuata una struttura con settimane, giornate ed esercizi riconoscibile.');
+
     const plan=normalizeImportedPlan(parsed,file.name);
+
     if(!plan.weeks.length)throw new Error('Il file è stato letto, ma non contiene giornate con esercizi importabili.');
+
     pendingImportedPlan=plan;
+
     const exerciseCount=plan.weeks.reduce((n,w)=>n+w.days.reduce((m,d)=>m+d.exercises.length,0),0);
+
     $('uploadResult').textContent=`File letto: ${file.name} · ${plan.weeks.length} settimane · ${exerciseCount} voci esercizio.`;
+
     renderImportPreview(plan);
+
   }catch(error){
+
     console.error('Importazione Excel:',error);
+
     $('uploadResult').textContent=`Importazione non completata: ${error.message}`;
+
   }
+
 }
+
 $('fileInput').addEventListener('change',e=>handleImportFile(e.target.files[0]));
 
+
+
 refreshProgramSelectors();
+
 renderLibrary();
+
 renderHomeDays();
+
 renderProgram();
+
 renderDiary();
+
 loadMaxes();
+
 updateStats();
+
 renderProgress();
+
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+
 </script></body></html>
