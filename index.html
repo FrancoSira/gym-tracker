@@ -182,7 +182,8 @@ const DAY_ICONS={PUSH:'↗',PULL:'↙',LEGS:'⌁',UPPER:'⬆',LOWER:'⬇'};
 let pendingImportedPlan=null;
 let week=1,day='PUSH',diaryWeek=1,diaryDay='PUSH';
 const $=id=>document.getElementById(id);
-let storeKey='gymTrackerPrototype_v1';
+const baseStoreKey='gymTrackerPrototype_v1';
+let storeKey=baseStoreKey;
 function readStore(){
   try{
     const saved=JSON.parse(localStorage.getItem(storeKey))||{};
@@ -226,7 +227,48 @@ function readStore(){
 let cloudUser=null, cloudClient=null, cloudReady=false;
 function writeStore(s){localStorage.setItem(storeKey,JSON.stringify(s));updateStats();if(cloudUser&&cloudClient)syncCloud(s)}
 async function syncCloud(data){try{const {error}=await cloudClient.from('user_workout_data').upsert({user_id:cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;const el=document.getElementById('syncStatus');if(el)el.textContent='● Sincronizzazione cloud attiva · '+new Date().toLocaleTimeString('it-IT')}catch(e){console.error(e);const el=document.getElementById('syncStatus');if(el)el.textContent='⚠ Sincronizzazione non riuscita · dati locali conservati'}}
-async function activateApp(user,isDemo=false){cloudUser=user||null;document.getElementById('authGate').style.display='none';document.getElementById('mainApp').style.display='grid';if(user&&cloudClient){const {data,error}=await cloudClient.from('user_workout_data').select('data').eq('user_id',user.id).maybeSingle();if(!error&&data?.data){localStorage.setItem(storeKey,JSON.stringify(data.data))}else if(!error){await syncCloud(readStore())}else{console.error(error);alert('Accesso riuscito, ma non è stato possibile caricare i dati cloud. I dati locali restano disponibili.')}}else{const f=document.getElementById('syncStatus');if(f)f.textContent='MODALITÀ DEMO · dati solo su questo dispositivo · non sincronizzati'}refreshProgramSelectors();renderLibrary();renderHomeDays();renderProgram();renderDiary();loadMaxes();updateStats();renderProgress()}async function askGemini(prompt){
+async function activateApp(user,isDemo=false){
+  cloudUser=user||null;
+
+  // Memoria locale separata per ogni account
+  storeKey=user
+    ? `${baseStoreKey}_${user.id}`
+    : baseStoreKey;
+
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('mainApp').style.display='grid';
+
+  if(user&&cloudClient){
+    const {data,error}=await cloudClient
+      .from('user_workout_data')
+      .select('data')
+      .eq('user_id',user.id)
+      .maybeSingle();
+
+    if(!error&&data?.data){
+      localStorage.setItem(storeKey,JSON.stringify(data.data));
+    }else if(!error){
+      // Nuovo account: inizializzazione con dati puliti
+      await syncCloud(readStore());
+    }else{
+      console.error(error);
+      alert('Accesso riuscito, ma non è stato possibile caricare i dati cloud. I dati locali restano disponibili.');
+    }
+  }else{
+    const f=document.getElementById('syncStatus');
+    if(f)f.textContent='MODALITÀ DEMO · dati solo su questo dispositivo · non sincronizzati';
+  }
+
+  refreshProgramSelectors();
+  renderLibrary();
+  renderHomeDays();
+  renderProgram();
+  renderDiary();
+  loadMaxes();
+  updateStats();
+  renderProgress();
+}
+ async function askGemini(prompt){
   if(!cloudClient||!cloudUser){
     throw new Error('Devi accedere con il tuo account per utilizzare Gemini.');
   }
