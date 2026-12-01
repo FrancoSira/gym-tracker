@@ -306,7 +306,16 @@ document.getElementById('demoBtn').addEventListener('click',()=>activateApp(null
 document.getElementById('signUpBtn').addEventListener('click',async()=>{if(!cloudClient)return;const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(password.length<8){msg.textContent='Usa una password di almeno 8 caratteri.';return}const {error}=await cloudClient.auth.signUp({email,password});msg.textContent=error?error.message:'Account creato. Controlla la casella email per confermare la registrazione.'});
 document.getElementById('signInBtn').addEventListener('click',async()=>{if(!cloudClient)return;const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;const {error}=await cloudClient.auth.signInWithPassword({email,password});msg.textContent=error?error.message:'Accesso effettuato.'});
 })();
-document.addEventListener('click',async e=>{if(e.target&&e.target.id==='signOutBtn'&&cloudClient){await cloudClient.auth.signOut();cloudUser=null;document.getElementById('mainApp').style.display='none';document.getElementById('authGate').style.display='grid'}});
+document.addEventListener('click',async e=>{
+  if(e.target&&e.target.id==='signOutBtn'&&cloudClient){
+    await cloudClient.auth.signOut();
+    cloudUser=null;
+    storeKey=baseStoreKey;
+
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('authGate').style.display='grid';
+  }
+});
 function phaseIndex(w){return w<=3?0:w<=6?1:2}
 function phaseLabel(w){return ['1–3','4–6','7–9'][phaseIndex(w)]}
 
