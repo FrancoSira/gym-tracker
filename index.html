@@ -181,7 +181,8 @@ const DAYS=Object.keys(PLAN);
 const DAY_ICONS={PUSH:'↗',PULL:'↙',LEGS:'⌁',UPPER:'⬆',LOWER:'⬇'};
 let pendingImportedPlan=null;
 let week=1,day='PUSH',diaryWeek=1,diaryDay='PUSH';
-const $=id=>document.getElementById(id);const storeKey='gymTrackerPrototype_v1';
+const $=id=>document.getElementById(id);
+let storeKey='gymTrackerPrototype_v1';
 function readStore(){
   try{
     const saved=JSON.parse(localStorage.getItem(storeKey))||{};
