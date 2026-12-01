@@ -38,7 +38,7 @@
 <section class="page active" id="page-home">
 <div class="hero"><div class="card hero-main"><div class="eyebrow">PROGRAMMA ATTIVO</div><h2 id="homePlanTitle">JN Pure BB – Bullmastiff</h2><p id="homePlanMeta">Programmazione di 9 settimane organizzata in cinque giornate di allenamento e tre blocchi di progressione.</p><div class="chips"><span class="chip">9 settimane</span><span class="chip">5 giornate</span><span class="chip">3 blocchi</span></div><div class="row"><span class="muted" style="font-size:12px">Avanzamento registrato</span><b id="homeProgress">0%</b></div><div class="progress" style="margin:8px 0 18px"><span id="homeProgressBar" style="width:0%"></span></div><button class="btn" onclick="go('diary')">Apri il diario →</button></div><div class="card"><div class="eyebrow">PROSSIMO ALLENAMENTO</div><h2 style="margin:12px 0 4px">PUSH</h2><p class="muted" style="font-size:13px;margin:0 0 18px">Hypertrophy Focus</p><div class="row"><span class="muted" style="font-size:12px">Settimana selezionata</span><b id="homeWeek">1 / 9</b></div><div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">Esercizi previsti</span><b>6</b></div><button class="btn secondary" style="width:100%;margin-top:22px" onclick="go('program')">Vedi programmazione</button></div></div>
 <div class="grid stats"><div class="card"><div class="stat-label">Settimana corrente</div><div class="stat-num" id="statWeek">01/09</div><div class="stat-sub">Programmazione selezionata</div></div><div class="card"><div class="stat-label">Allenamenti registrati</div><div class="stat-num" id="statWorkouts">0</div><div class="stat-sub">Sessioni salvate</div></div><div class="card"><div class="stat-label">Serie registrate</div><div class="stat-num" id="statSets">0</div><div class="stat-sub">Nel diario</div></div><div class="card"><div class="stat-label">Carico totale</div><div class="stat-num" id="statVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div></div>
-<div class="section-head"><div><h2>Le cinque giornate</h2><p>Seleziona una giornata per consultare gli esercizi.</p></div></div><div class="grid days" id="homeDays"></div>
+<div class="section-head"><div><h2 id="dashboardDaysTitle">Le giornate</h2><p>Seleziona una giornata per consultare gli esercizi.</p></div></div><div class="grid days" id="homeDays"></div>
 </section>
 <section class="page" id="page-import">
   <div class="card">
@@ -1281,6 +1281,13 @@ function renderProgress(){
 }
 function renderHomeDays(){
   const plan=getActivePlan();
+  const dayCount = getDayOptionsForWeek(plan, week).length;
+ 
+  const title = dayCount === 1
+    ? 'La giornata'
+    : `Le ${dayCount === 4 ? 'quattro' : dayCount === 5 ? 'cinque' : dayCount} giornate`;
+  
+  $('dashboardDaysTitle').textContent = title;
   const days=getDayOptionsForWeek(plan,week);
   $('homeDays').innerHTML=days.map(d=>{
     const title=plan.type==='builtin'
