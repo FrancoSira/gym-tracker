@@ -458,7 +458,7 @@ async function inspectExcelFile(file){
     const rows=XLSX.utils.sheet_to_json(sheet,{
       header:1,
       defval:null,
-      raw:false
+      raw:true
     });
 
     const formulas=[];
@@ -490,158 +490,246 @@ async function inspectExcelFile(file){
 function parseTrainingSheet(sheetData){
   const rows=sheetData.rows||[];
 
-  const aliases={
-    exercise:['esercizio','exercise','movement'],
-    sets:['set','sets','serie','series'],
-    reps:['rep','reps','rip','ripetizioni','repetition'],
-    rpe:['rpe','rir'],
-    notes:['note','notes','tecnica','technique']
-  };
-
   function norm(value){
     return String(value??'')
       .trim()
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g,'');
+      .replace(/[\u0300-\u036f]/g,'')
+      .replace(/[‑–−]/g,'-')
+      .replace(/\s+/g,' ');
   }
+
+  // Prima prova il layout Bullmastiff con i blocchi di settimane affiancati.
+  const phaseStarts=[];
+  (rows[0]||[]).forEach((value,col)=>{
+    const match=String(value??'').trim().match(/^WEEK\s*(\d+)\s*[\/\-–]\s*(\d+)/i);
+    if(match){
+      phaseStarts.push({
+        col,
+        label:String(value).trim(),
+        weekStart:Number(match[1]),
+        weekEnd:Number(match[2])
+      });
+    }
+  });
+
+  const horizontalBlocks=[];
+
+  if(phaseStarts.length){
+    phaseStarts.forEach((phase,phaseIndex)=>{
+      const nextStart=phaseStarts[phaseIndex+1]?.col??Math.max(...rows.map(r=>r.length));
+      const headerRows=[];
+
+      rows.forEach((row,rowIndex)=>{
+        if(norm(row[phase.col])==='esercizio'){
+          headerRows.push(rowIndex);
+        }
+      });
+
+      if(!headerRows.length)return;
+
+      const days=[];
+
+      headerRows.forEach((headerRowIndex,dayIndex)=>{
+        const headerRow=rows[headerRowIndex]||[];
+        const dayTitle=String(rows[headerRowIndex-1]?.[phase.col]??'').trim();
+
+        if(!dayTitle)return;
+
+        // Le colonne del layout sono relative all'inizio del singolo blocco:
+        // esercizio, tecnica, warm-up, working set, ripetizioni,
+        // quattro slot carico (ignorati), RPE iniziale/finale, recupero, note.
+        const fields={
+          exercise:phase.col,
+          technique:phase.col+1,
+          warmup:phase.col+2,
+          sets:phase.col+3,
+          reps:phase.col+4,
+          rpeStart:phase.col+9,
+          rpeEnd:phase.col+10,
+          rest:phase.col+11,
+          notes:phase.col+12
+        };
+
+        // Verifica che il blocco abbia davvero le intestazioni attese.
+        if(norm(headerRow[fields.exercise])!=='esercizio' ||
+           norm(headerRow[fields.sets])!=='working set' ||
+           norm(headerRow[fields.reps])!=='ripetizioni'){
+          return;
+        }
+
+        // La riga immediatamente precedente alla prossima intestazione contiene
+        // il titolo della giornata successiva e non è una riga esercizio.
+        const nextHeader=headerRows[dayIndex+1];
+        const endRow=nextHeader===undefined?rows.length:nextHeader-1;
+        const exercises=[];
+
+        for(let rowIndex=headerRowIndex+1;rowIndex<endRow;rowIndex++){
+          const row=rows[rowIndex]||[];
+          let exerciseValue=row[fields.exercise];
+
+          // Alcuni fogli Excel possono restituire una cella numerica formattata
+          // accidentalmente come data (es. 8 ripetizioni visualizzate "8-Oct").
+          if(exerciseValue===null||exerciseValue===undefined||String(exerciseValue).trim()==='')continue;
+          const exercise=String(exerciseValue).trim();
+          if(!exercise||norm(exercise)==='esercizio')continue;
+
+          let repsValue=row[fields.reps]??null;
+          if(repsValue instanceof Date && !Number.isNaN(repsValue.getTime())){
+            repsValue=String(repsValue.getDate());
+          }
+
+          const valueAt=index=>row[index]??null;
+          exercises.push({
+            name:exercise,
+            technique:valueAt(fields.technique),
+            warmup:valueAt(fields.warmup),
+            sets:valueAt(fields.sets),
+            reps:repsValue,
+            rpe_start:valueAt(fields.rpeStart),
+            rpe_end:valueAt(fields.rpeEnd),
+            // Compatibilità con il modello importato precedente.
+            rpe:valueAt(fields.rpeStart),
+            rest:valueAt(fields.rest),
+            notes:valueAt(fields.notes),
+            sourceRow:rowIndex+1
+          });
+        }
+
+        if(exercises.length){
+          days.push({
+            number:days.length+1,
+            label:dayTitle,
+            exercises
+          });
+        }
+      });
+
+      if(days.length){
+        horizontalBlocks.push({
+          index:phaseIndex+1,
+          startColumn:phase.col+1,
+          weeks:[{
+            number:phase.weekStart,
+            weekStart:phase.weekStart,
+            weekEnd:phase.weekEnd,
+            label:phase.label,
+            days
+          }]
+        });
+      }
+    });
+  }
+
+  if(horizontalBlocks.length){
+    return {
+      sheet:sheetData.name,
+      blocks:horizontalBlocks,
+      warnings:[]
+    };
+  }
+
+  // Fallback: mantiene il parser precedente per i file con settimane e giornate
+  // disposte verticalmente, con colonne Esercizio/Set/Ripetizioni.
+  const aliases={
+    exercise:['esercizio','exercise','movement'],
+    sets:['set','sets','serie','series','working set'],
+    reps:['rep','reps','rip','ripetizioni','repetition'],
+    rpe:['rpe','rir','rpe iniziali','rpe ultimo'],
+    notes:['note','notes','tecnica','technique']
+  };
+
   function identifyHeader(value){
     const v=norm(value);
-
     for(const [field,names] of Object.entries(aliases)){
       if(names.includes(v))return field;
     }
-
     return null;
   }
 
   function readHeader(row,start){
     const fields={};
-
-    for(let j=start;j<Math.min(start+10,row.length);j++){
+    for(let j=start;j<Math.min(start+14,row.length);j++){
       const field=identifyHeader(row[j]);
-
-      if(field && fields[field]===undefined){
-        fields[field]=j;
-      }
+      if(field && fields[field]===undefined)fields[field]=j;
     }
-
     return fields.exercise!==undefined &&
       fields.sets!==undefined &&
-      fields.reps!==undefined
-      ?fields:null;
+      fields.reps!==undefined ? fields:null;
   }
 
-  // Individua automaticamente i blocchi ripetuti.
   const blockStarts=new Set();
-
   rows.forEach(row=>{
     row.forEach((value,col)=>{
-      if(identifyHeader(value)==='exercise'){
-        if(readHeader(row,col)){
-          blockStarts.add(col);
-        }
+      if(identifyHeader(value)==='exercise' && readHeader(row,col)){
+        blockStarts.add(col);
       }
     });
   });
 
   const blocks=[...blockStarts].sort((a,b)=>a-b);
-
   if(!blocks.length){
     return {
       sheet:sheetData.name,
       blocks:[],
-      warnings:['Nessuna intestazione Esercizio/Set/Rep riconosciuta.']
+      warnings:['Nessuna intestazione Esercizio/Set/Ripetizioni riconosciuta.']
     };
   }
 
-  const result={
-    sheet:sheetData.name,
-    blocks:[],
-    warnings:[]
-  };
+  const result={sheet:sheetData.name,blocks:[],warnings:[]};
 
-  // Analizza ciascun blocco in modo indipendente.
   blocks.forEach((startColumn,blockIndex)=>{
     let currentWeek=null;
     let currentDay=null;
     let fields=null;
-
-    const block={
-      index:blockIndex+1,
-      startColumn:startColumn+1,
-      weeks:[]
-    };
+    const block={index:blockIndex+1,startColumn:startColumn+1,weeks:[]};
 
     rows.forEach((row,rowIndex)=>{
       const first=String(row[startColumn]??'').trim();
-
       if(!first)return;
 
-      // Riconosce l'intestazione della settimana.
       const weekMatch=first.match(/^WEEK\s*(\d+)\b/i);
-
       if(weekMatch){
         currentWeek={
           number:Number(weekMatch[1]),
+          weekStart:Number(weekMatch[1]),
+          weekEnd:Number(weekMatch[1]),
           label:first,
           days:[]
         };
-
         block.weeks.push(currentWeek);
         currentDay=null;
         return;
       }
 
-      // Riconosce l'intestazione della giornata.
       const dayMatch=first.match(/^DAY\s*(\d+)\b/i);
-
       if(dayMatch){
         if(!currentWeek){
-          result.warnings.push(
-            `Blocco ${blockIndex+1}, riga ${rowIndex+1}: giornata senza settimana.`
-          );
+          result.warnings.push(`Blocco ${blockIndex+1}, riga ${rowIndex+1}: giornata senza settimana.`);
           currentDay=null;
           return;
         }
-
-        currentDay={
-          number:Number(dayMatch[1]),
-          label:first,
-          exercises:[]
-        };
-
+        currentDay={number:Number(dayMatch[1]),label:first,exercises:[]};
         currentWeek.days.push(currentDay);
         return;
       }
 
-      // Aggiorna le colonne in presenza di una nuova intestazione.
       const detectedHeader=readHeader(row,startColumn);
-
-      if(detectedHeader){
-        fields=detectedHeader;
-        return;
-      }
-
-      if(!currentWeek || !currentDay || !fields)return;
+      if(detectedHeader){fields=detectedHeader;return;}
+      if(!currentWeek||!currentDay||!fields)return;
 
       const exercise=String(row[fields.exercise]??'').trim();
-
       if(!exercise)return;
 
-      // Conserva ogni riga: non elimina le serie ripetute.
- const entry={
-   name:exercise,
-   sets:row[fields.sets]??null,
-   reps:row[fields.reps]??null,
-   rpe:fields.rpe!==undefined
-     ?row[fields.rpe]??null:null,
-   notes:fields.notes!==undefined
-     ?row[fields.notes]??null:null,
-   sourceRow:rowIndex+1
- };
-
-      currentDay.exercises.push(entry);
+      currentDay.exercises.push({
+        name:exercise,
+        sets:row[fields.sets]??null,
+        reps:row[fields.reps]??null,
+        rpe:fields.rpe!==undefined?row[fields.rpe]??null:null,
+        notes:fields.notes!==undefined?row[fields.notes]??null:null,
+        sourceRow:rowIndex+1
+      });
     });
 
     result.blocks.push(block);
@@ -779,7 +867,29 @@ function calculateImportedLoads(ex){
   if(!reps||reps[0]<1||reps[1]>10)return null;
 
   const note=String(ex.notes||'');
-  const baseRpe=Number(String(ex.rpe??'').replace(',','.'));
+
+  // Se la scheda prescrive esplicitamente percentuali del massimale nelle note,
+  // non sostituiamo tali indicazioni con una stima RPE potenzialmente diversa.
+  if(/\d+(?:[.,]\d+)?\s*%\s*1RM/i.test(note))return null;
+
+  let baseRpe;
+
+  if(ex.rpe_start!==undefined||ex.rpe_end!==undefined){
+    const rpeStart=parseSimpleRange(ex.rpe_start);
+    const rpeEnd=parseSimpleRange(ex.rpe_end??ex.rpe_start);
+
+    // Per non inventare una distribuzione dell'RPE tra le serie, il calcolo
+    // automatico è applicato solo quando inizio e fine indicano lo stesso RPE.
+    if(!rpeStart||!rpeEnd||
+       rpeStart[0]!==rpeStart[1]||
+       rpeEnd[0]!==rpeEnd[1]||
+       rpeStart[0]!==rpeEnd[0])return null;
+
+    baseRpe=rpeStart[0];
+  }else{
+    baseRpe=Number(String(ex.rpe??'').replace(',','.'));
+  }
+
   if(!Number.isFinite(baseRpe))return null;
 
   let rpeValues=[];
@@ -872,12 +982,16 @@ function importedExerciseMarkup(ex,idx,mode){
   const setCount=Math.max(0,Math.min(Number(ex.sets)||0,12));
   const loadData=calculateImportedLoads(ex);
   let loadMarkup='';
+
   if(loadData){
     loadMarkup=`<div class="note"><b>CARICO SUGGERITO</b><br>${
       loadData.sets.map(x=>`Serie ${x.set}: ${formatImportedLoad(x,loadData.lift)}${x.drop?` · drop ${x.drop}%`:''}`).join(' · ')
     }</div>`;
   }
-  const rpeText=ex.rpe===null||ex.rpe===undefined||ex.rpe===''?'—':String(ex.rpe);
+
+  const rpeStart=ex.rpe_start??ex.rpe??'—';
+  const rpeEnd=ex.rpe_end??ex.rpe??'—';
+
   return `<article class="exercise">
     <div class="row">
       <div>
@@ -888,9 +1002,13 @@ function importedExerciseMarkup(ex,idx,mode){
     </div>
     <div class="prescription">
       <div class="pres-grid">
+        <div class="pres-item">Tecnica<b>${esc(ex.technique||'—')}</b></div>
+        <div class="pres-item">Serie riscaldamento<b>${esc(ex.warmup??'—')}</b></div>
         <div class="pres-item">Serie allenanti<b>${esc(ex.sets??'Da verificare')}</b></div>
         <div class="pres-item">Ripetizioni<b>${esc(ex.reps??'Da verificare')}</b></div>
-        <div class="pres-item">RPE<b>${esc(rpeText)}</b></div>
+        <div class="pres-item">RPE iniziale<b>${esc(rpeStart)}</b></div>
+        <div class="pres-item">RPE finale<b>${esc(rpeEnd)}</b></div>
+        <div class="pres-item">Recupero<b>${esc(ex.rest||'—')}</b></div>
         <div class="pres-item">Riga Excel<b>${esc(ex.sourceRow??'—')}</b></div>
       </div>
       ${loadMarkup}
@@ -997,8 +1115,7 @@ function renderDiary(){
   const draft=getDraftFor(s,plan.id,diaryWeek,diaryDay);
 
   document.querySelectorAll('#diaryExercises input[data-field]').forEach(inp=>{
-    const k=`${inp.dataset.ex}-${inp.dataset.p}-${inp.dataset.s}-${inp.dataset.field}`;
-    if(draft[k]!==undefined)inp.value=draft[k];
+    const k=`${inp.dataset.ex}-${inp.dataset.p}-${inp.dataset.s}-${inp.dataset.field}`;if(draft[k]!==undefined)inp.value=draft[k];
   });
 
   document.querySelectorAll('#diaryExercises .set-done').forEach(btn=>{
@@ -1223,42 +1340,72 @@ function validateImportedExercise(ex){
   const flags=[];
   const setCount=Number(ex.sets);
   if(!Number.isInteger(setCount)||setCount<1)flags.push('serie da verificare');
+
   const reps=String(ex.reps??'').trim();
-  if(reps.toUpperCase()!=='AMRAP'&&!parseSimpleRange(reps))flags.push('ripetizioni da verificare');
-  const rpe=String(ex.rpe??'').trim();
-  if(rpe!==''&&!Number.isFinite(Number(rpe.replace(',','.'))))flags.push('RPE da verificare');
-  return flags;
+  if(reps.toUpperCase()!=='AMRAP'&&!parseSimpleRange(reps)){
+    flags.push('ripetizioni da verificare');
+  }
+
+  const rpeValues=[ex.rpe_start,ex.rpe_end,ex.rpe]
+    .filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
+  for(const value of rpeValues){
+    const text=String(value).trim().toUpperCase();
+    if(text==='N/A')continue;
+    if(!parseSimpleRange(text.replace(',','.'))){
+      flags.push('RPE da verificare');
+      break;
+    }
+  }
+  return [...new Set(flags)];
 }
+
 function normalizeImportedPlan(parsed,fileName){
   const weeks=[];
   const warnings=[...(parsed.warnings||[])];
+
   (parsed.blocks||[]).forEach((block,blockIndex)=>{
     (block.weeks||[]).forEach(sourceWeek=>{
-      const number=weeks.length+1;
-      const days=(sourceWeek.days||[]).map(day=>({
-        number:Number(day.number),
-        label:day.label||`DAY ${day.number}`,
+      const firstWeek=Number(sourceWeek.weekStart??sourceWeek.number??(weeks.length+1));
+      const lastWeek=Number(sourceWeek.weekEnd??sourceWeek.number??firstWeek);
+
+      const days=(sourceWeek.days||[]).map((day,dayIndex)=>({
+        number:Number(day.number??(dayIndex+1)),
+        label:day.label||`DAY ${day.number??(dayIndex+1)}`,
         exercises:(day.exercises||[]).map(ex=>({
           name:String(ex.name||'').trim(),
+          technique:ex.technique??null,
+          warmup:ex.warmup??null,
           sets:ex.sets??null,
           reps:ex.reps??null,
-          rpe:ex.rpe??null,
+          rpe:ex.rpe??ex.rpe_start??null,
+          rpe_start:ex.rpe_start??ex.rpe??null,
+          rpe_end:ex.rpe_end??ex.rpe??null,
+          rest:ex.rest??null,
           notes:ex.notes??null,
           sourceRow:ex.sourceRow??null
         })).filter(ex=>ex.name)
       })).filter(day=>day.exercises.length);
-      if(days.length){
+
+      if(!days.length)return;
+
+      for(let actualWeek=firstWeek;actualWeek<=lastWeek;actualWeek++){
         weeks.push({
-          number,
-          label:`WEEK ${number}`,
-          sourceLabel:sourceWeek.label||`WEEK ${sourceWeek.number}`,
-          sourceWeekNumber:sourceWeek.number,
+          number:actualWeek,
+          label:`WEEK ${actualWeek}`,
+          sourceLabel:sourceWeek.label||`WEEK ${firstWeek}/${lastWeek}`,
+          sourceWeekNumber:sourceWeek.number??firstWeek,
           blockIndex:blockIndex+1,
-          days
+          days:days.map(day=>({
+            ...day,
+            exercises:day.exercises.map(ex=>({...ex}))
+          }))
         });
       }
     });
   });
+
+  weeks.sort((a,b)=>a.number-b.number);
+
   const cleanName=String(fileName||'Programmazione').replace(/\.[^.]+$/,'');
   const review=[];
   weeks.forEach(w=>w.days.forEach(d=>d.exercises.forEach(ex=>{
@@ -1267,6 +1414,7 @@ function normalizeImportedPlan(parsed,fileName){
       week:w.number,day:d.label,exercise:ex.name,flags
     });
   })));
+
   return {
     name:cleanName,
     sourceFile:fileName,
@@ -1277,6 +1425,7 @@ function normalizeImportedPlan(parsed,fileName){
     createdAt:new Date().toISOString()
   };
 }
+
 function renderImportPreview(plan){
   const target=$('importPreview');
   if(!plan){target.innerHTML='';return;}
@@ -1291,8 +1440,8 @@ function renderImportPreview(plan){
     week:w.number,day:d.label,ex
   })))).slice(0,6);
   const sampleHtml=`<div style="overflow-x:auto;margin:12px 0"><table class="set-table">
-    <thead><tr><th>Settimana</th><th>Giornata</th><th>Esercizio</th><th>Serie</th><th>Rip.</th><th>RPE</th></tr></thead>
-    <tbody>${sample.map(x=>`<tr><td>${x.week}</td><td>${esc(x.day)}</td><td>${esc(x.ex.name)}</td><td>${esc(x.ex.sets??'—')}</td><td>${esc(x.ex.reps??'—')}</td><td>${esc(x.ex.rpe??'—')}</td></tr>`).join('')}</tbody>
+    <thead><tr><th>Settimana</th><th>Giornata</th><th>Esercizio</th><th>Tecnica</th><th>Warm-up</th><th>Serie</th><th>Rip.</th><th>RPE iniziale/finale</th><th>Recupero</th></tr></thead>
+    <tbody>${sample.map(x=>`<tr><td>${x.week}</td><td>${esc(x.day)}</td><td>${esc(x.ex.name)}</td><td>${esc(x.ex.technique??'—')}</td><td>${esc(x.ex.warmup??'—')}</td><td>${esc(x.ex.sets??'—')}</td><td>${esc(x.ex.reps??'—')}</td><td>${esc(x.ex.rpe_start??x.ex.rpe??'—')} / ${esc(x.ex.rpe_end??x.ex.rpe??'—')}</td><td>${esc(x.ex.rest??'—')}</td></tr>`).join('')}</tbody>
   </table></div>`;
   target.innerHTML=`<div class="card" style="margin-top:16px">
     <div class="section-head" style="margin-top:0"><div><h2>Anteprima importazione</h2><p>La scheda verrà aggiunta all’archivio, ma non sarà attivata automaticamente.</p></div><span class="pill green">Lettura completata</span></div>
@@ -1305,7 +1454,7 @@ function renderImportPreview(plan){
       <div><div class="stat-label">Da verificare</div><b>${plan.review.length}</b></div>
     </div>
     ${warningsHtml}${sampleHtml}${reviewHtml}
-    <p class="muted" style="font-size:12px">I carichi originali del file non vengono conservati né utilizzati. Sono importati solo esercizi, serie, ripetizioni, RPE e note.</p>
+    <p class="muted" style="font-size:12px">Sono importati esercizi, tecnica d’intensità, serie di riscaldamento e allenanti, ripetizioni, RPE iniziale/finale, recupero e note. I valori nelle quattro colonne dei carichi (1°–4°) vengono ignorati: i suggerimenti dell’app non useranno i pesi inseriti nel file.</p>
     <div class="row" style="flex-wrap:wrap">
       <button class="btn" id="saveImportedPlan">Aggiungi all’archivio</button>
       <button class="btn secondary" id="cancelImportedPlan">Annulla</button>
@@ -1386,4 +1535,5 @@ loadMaxes();
 updateStats();
 renderProgress();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script></body></html>>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script></body></html>
