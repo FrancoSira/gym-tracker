@@ -794,19 +794,23 @@ function getDayOptionsForWeek(plan,weekNumber){
   }));
 }
 
-function getNextWorkout(plan=getActivePlan(),store=readStore()){
+function getNextWorkout(plan=getActivePlan(),store=readStore(),fromWeek=null,fromDay=null){
   const totalWeeks=getPlanWeekCount(plan);
   const logs=Array.isArray(store.logs)?store.logs:[];
+  const sequence=[];
   for(let weekNumber=1;weekNumber<=totalWeeks;weekNumber++){
-    const days=getDayOptionsForWeek(plan,weekNumber);
-    for(const d of days){
-      const alreadySaved=logs.some(log=>
-        getLogPlanId(log)===plan.id &&
-        Number(log.week)===weekNumber &&
-        String(log.day)===String(d.value)
-      );
-      if(!alreadySaved)return {week:weekNumber,day:String(d.value),label:d.label};
+    for(const d of getDayOptionsForWeek(plan,weekNumber)){
+      sequence.push({week:weekNumber,day:String(d.value),label:d.label});
     }
+  }
+  if(!sequence.length)return null;
+  if(fromWeek!==null&&fromDay!==null){
+    const currentIndex=sequence.findIndex(item=>item.week===Number(fromWeek)&&item.day===String(fromDay));
+    if(currentIndex>=0)return sequence[currentIndex+1]||null;
+  }
+  for(const item of sequence){
+    const alreadySaved=logs.some(log=>getLogPlanId(log)===plan.id&&Number(log.week)===item.week&&String(log.day)===item.day);
+    if(!alreadySaved)return item;
   }
   return null;
 }
@@ -1726,7 +1730,8 @@ function saveWorkout(){
   else s.logs.push(log);
 
   writeStore(s);
-  const next=getNextWorkout(plan,s);
+  // Avanza rispetto alla sessione appena salvata, senza tornare alle lacune precedenti.
+  const next=getNextWorkout(plan,s,diaryWeek,diaryDay);
   if(next){
     diaryWeek=next.week;
     diaryDay=next.day;
