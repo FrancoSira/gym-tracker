@@ -392,7 +392,7 @@
   </div>
 </header>
 <section class="page active" id="page-home">
-<div class="hero"><div class="card hero-main"><div class="eyebrow">PROGRAMMA ATTIVO</div><h2 id="homePlanTitle">JN Pure BB – Bullmastiff</h2><p id="homePlanMeta">Programmazione di 9 settimane organizzata in cinque giornate di allenamento e tre blocchi di progressione.</p><div class="chips"><span class="chip">9 settimane</span><span class="chip">5 giornate</span><span class="chip">3 blocchi</span></div><div class="row"><span class="muted" style="font-size:12px">Avanzamento registrato</span><b id="homeProgress">0%</b></div><div class="progress" style="margin:8px 0 18px"><span id="homeProgressBar" style="width:0%"></span></div><button class="btn" onclick="go('diary')">Apri il diario →</button></div><div class="card"><div class="eyebrow">PROSSIMO ALLENAMENTO</div><h2 style="margin:12px 0 4px">PUSH</h2><p class="muted" style="font-size:13px;margin:0 0 18px">Hypertrophy Focus</p><div class="row"><span class="muted" style="font-size:12px">Settimana selezionata</span><b id="homeWeek">1 / 9</b></div><div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">Esercizi previsti</span><b>6</b></div><button class="btn secondary" style="width:100%;margin-top:22px" onclick="go('program')">Vedi programmazione</button></div></div>
+<div class="hero"><div class="card hero-main"><div class="eyebrow">PROGRAMMA ATTIVO</div><h2 id="homePlanTitle">JN Pure BB – Bullmastiff</h2><p id="homePlanMeta">Programmazione di 9 settimane organizzata in cinque giornate di allenamento e tre blocchi di progressione.</p><div class="chips"><span class="chip">9 settimane</span><span class="chip">5 giornate</span><span class="chip">3 blocchi</span></div><div class="row"><span class="muted" style="font-size:12px">Avanzamento registrato</span><b id="homeProgress">0%</b></div><div class="progress" style="margin:8px 0 18px"><span id="homeProgressBar" style="width:0%"></span></div><button class="btn" onclick="go('diary')">Apri il diario →</button></div><div class="card"><div class="eyebrow">PROSSIMO ALLENAMENTO</div><h2 id="homeNextWorkout" style="margin:12px 0 4px">PUSH</h2><p class="muted" id="homeNextSubtitle" style="font-size:13px;margin:0 0 18px">Allenamento previsto</p><div class="row"><span class="muted" style="font-size:12px">Settimana</span><b id="homeWeek">1 / 9</b></div><div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">Esercizi previsti</span><b id="homeNextSets">—</b></div><button class="btn secondary" id="homeNextButton" style="width:100%;margin-top:22px" onclick="openNextWorkout()">Vedi programmazione</button></div></div>
 <div class="grid stats"><div class="card"><div class="stat-label">Settimana corrente</div><div class="stat-num" id="statWeek">01/09</div><div class="stat-sub">Programmazione selezionata</div></div><div class="card"><div class="stat-label">Allenamenti registrati</div><div class="stat-num" id="statWorkouts">0</div><div class="stat-sub">Sessioni salvate</div></div><div class="card"><div class="stat-label">Serie registrate</div><div class="stat-num" id="statSets">0</div><div class="stat-sub">Nel diario</div></div><div class="card"><div class="stat-label">Carico totale</div><div class="stat-num" id="statVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div></div>
 <div class="section-head"><div><h2 id="dashboardDaysTitle">Le giornate</h2><p>Seleziona una giornata per consultare gli esercizi.</p></div></div><div class="grid days" id="homeDays"></div>
 </section>
@@ -761,6 +761,59 @@ function getDayOptionsForWeek(plan,weekNumber){
     value:String(d.number),
     label:String(d.label||`DAY ${d.number}`)
   }));
+}
+
+function getNextWorkout(plan=getActivePlan(),store=readStore()){
+  const totalWeeks=getPlanWeekCount(plan);
+  const logs=Array.isArray(store.logs)?store.logs:[];
+  for(let weekNumber=1;weekNumber<=totalWeeks;weekNumber++){
+    const days=getDayOptionsForWeek(plan,weekNumber);
+    for(const d of days){
+      const alreadySaved=logs.some(log=>
+        getLogPlanId(log)===plan.id &&
+        Number(log.week)===weekNumber &&
+        String(log.day)===String(d.value)
+      );
+      if(!alreadySaved)return {week:weekNumber,day:String(d.value),label:d.label};
+    }
+  }
+  return null;
+}
+
+function updateNextWorkoutDashboard(){
+  const plan=getActivePlan();
+  const next=getNextWorkout(plan,readStore());
+  const title=$('homeNextWorkout'),subtitle=$('homeNextSubtitle');
+  const weekLabel=$('homeWeek'),exerciseCount=$('homeNextSets'),button=$('homeNextButton');
+  if(!title||!subtitle||!weekLabel||!exerciseCount||!button)return;
+  if(!next){
+    title.textContent='Programma completato';
+    subtitle.textContent=plan.name;
+    weekLabel.textContent=getPlanWeekCount(plan)+' / '+getPlanWeekCount(plan);
+    exerciseCount.textContent='—';
+    button.textContent='Vedi progressi';
+    button.onclick=()=>go('progress');
+    return;
+  }
+  const dayData=getActiveDayData(next.week,next.day);
+  title.textContent=next.label||next.day;
+  subtitle.textContent=`${plan.name} · ${dayData?.phaseLabel||'Allenamento previsto'}`;
+  weekLabel.textContent=`${next.week} / ${getPlanWeekCount(plan)}`;
+  exerciseCount.textContent=String(dayData?.exercises?.length??'—');
+  button.textContent='Vedi programmazione';
+  button.onclick=openNextWorkout;
+}
+
+function openNextWorkout(){
+  const plan=getActivePlan();
+  const next=getNextWorkout(plan,readStore());
+  if(!next){go('progress');return;}
+  week=next.week;
+  day=next.day;
+  $('weekSelect').value=String(week);
+  options($('daySelect'),getDayOptionsForWeek(plan,week),day);
+  renderProgram();
+  go('program');
 }
 function getActiveDayData(weekNumber,dayValue){
   const plan=getActivePlan();
@@ -1642,8 +1695,21 @@ function saveWorkout(){
   else s.logs.push(log);
 
   writeStore(s);
-  alert('Allenamento salvato nel diario della scheda selezionata.');
-  go('progress');
+  const next=getNextWorkout(plan,s);
+  if(next){
+    diaryWeek=next.week;
+    diaryDay=next.day;
+    $('diaryWeek').value=String(diaryWeek);
+    options($('diaryDay'),getDayOptionsForWeek(plan,diaryWeek),diaryDay);
+    renderDiary();
+  }else{
+    renderDiary();
+  }
+  updateStats();
+  alert(next
+    ?'Allenamento salvato. Il diario è pronto per il prossimo allenamento.'
+    :'Allenamento salvato. Hai completato tutte le giornate previste dal programma.');
+
 }
 $('saveWorkout').addEventListener('click',saveWorkout);
 
@@ -1670,7 +1736,7 @@ function updateStats(){
   $('pVolume').textContent=Math.round(volume).toLocaleString('it-IT');
   $('pExercises').textContent=new Set(sets.map(x=>x.exercise)).size;
   $('statWeek').textContent=String(week).padStart(2,'0')+'/'+String(totalWeeks).padStart(2,'0');
-  $('homeWeek').textContent=week+' / '+totalWeeks;
+  updateNextWorkoutDashboard();
   updatePlanHeadings();
 }
 function renderProgress(){
