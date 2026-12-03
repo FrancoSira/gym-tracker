@@ -1710,6 +1710,7 @@ function saveWorkout(){
     ?'Allenamento salvato. Il diario è pronto per il prossimo allenamento.'
     :'Allenamento salvato. Hai completato tutte le giornate previste dal programma.');
 
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 $('saveWorkout').addEventListener('click',saveWorkout);
 
