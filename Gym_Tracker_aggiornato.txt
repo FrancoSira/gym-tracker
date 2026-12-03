@@ -794,9 +794,15 @@ function getDayOptionsForWeek(plan,weekNumber){
   }));
 }
 
+function isWorkoutLogNonEmpty(log){
+  return Array.isArray(log?.sets)&&log.sets.some(set=>
+    Number(set.weight)>0||Number(set.reps)>0||set.done===true
+  );
+}
+
 function getNextWorkout(plan=getActivePlan(),store=readStore(),fromWeek=null,fromDay=null){
   const totalWeeks=getPlanWeekCount(plan);
-  const logs=Array.isArray(store.logs)?store.logs:[];
+  const logs=(Array.isArray(store.logs)?store.logs:[]).filter(isWorkoutLogNonEmpty);
   const sequence=[];
   for(let weekNumber=1;weekNumber<=totalWeeks;weekNumber++){
     for(const d of getDayOptionsForWeek(plan,weekNumber)){
@@ -819,7 +825,7 @@ function updateNextWorkoutDashboard(){
   const plan=getActivePlan();
   const store=readStore();
   const latestLog=store.logs
-    .filter(log=>getLogPlanId(log)===plan.id)
+    .filter(log=>getLogPlanId(log)===plan.id&&isWorkoutLogNonEmpty(log))
     .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
   const next=latestLog
     ?getNextWorkout(plan,store,latestLog.week,latestLog.day)
@@ -1716,16 +1722,24 @@ function saveWorkout(){
     }
   });
 
-  if(!sets.length){
-    alert('Inserisci almeno un carico o una ripetizione prima di salvare.');
-    return;
-  }
-
   const existing=s.logs.findIndex(x=>
     getLogPlanId(x)===plan.id &&
     Number(x.week)===Number(diaryWeek) &&
     String(x.day)===String(diaryDay)
   );
+
+  if(!sets.length){
+    if(existing>=0){
+      s.logs.splice(existing,1);
+      writeStore(s);
+      updateStats();
+      renderProgress();
+      alert('Allenamento vuoto: la registrazione precedente per questa giornata è stata rimossa.');
+    }else{
+      alert('Allenamento vuoto: non è stato registrato. Inserisci almeno un carico, una ripetizione o segna una serie come completata.');
+    }
+    return;
+  }
   const log={
     planId:plan.id,
     planName:plan.name,
@@ -1761,8 +1775,8 @@ $('saveWorkout').addEventListener('click',saveWorkout);
 
 function updateStats(){
   const s=readStore();
-  const logs=s.logs;
-  const sets=logs.flatMap(x=>x.sets||[]);
+  const logs=s.logs.filter(isWorkoutLogNonEmpty);
+  const sets=logs.flatMap(x=>(x.sets||[]).filter(set=>Number(set.weight)>0||Number(set.reps)>0||set.done===true));
   const volume=sets.reduce((a,x)=>a+(Number(x.weight)||0)*(Number(x.reps)||0),0);
   const plan=getActivePlan();
   const totalWeeks=getPlanWeekCount(plan)||1;
@@ -1874,7 +1888,7 @@ $('progressLiftSelect').addEventListener('change',renderLiftChart);
 function renderProgress(){
   updateStats();
   renderLiftChart();
-  const logs=readStore().logs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const logs=readStore().logs.filter(isWorkoutLogNonEmpty).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   $('history').innerHTML=logs.length?logs.map(l=>{
     const planName=l.planName||getPlanName(getLogPlanId(l));
     const dayLabel=l.dayLabel||l.day;
