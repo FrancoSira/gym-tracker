@@ -1295,120 +1295,87 @@ function calculateSuggestedLoad(ex,p,pi=0,ps=[p]){
 }
 
 
-function calculateImportedLoads(ex){
+function calculateImportedLoads(ex,idx=0,exercises=[],depth=0){
+  if(depth>8)return null;
   const lift=identifyLift(ex);
   if(!lift)return null;
-
   const s=readStore();
-  const max=Number(s.maxes[lift]);
+  const max=Number(s.maxes?.[lift]);
   if(!Number.isFinite(max)||max<=0)return null;
-
   const sets=Number(ex.sets);
-  if(!Number.isInteger(sets)||sets<1)return null;
-
+  if(!Number.isInteger(sets)||sets<1||sets>12)return null;
+  const note=String(ex.notes||'');
+  const percentMatches=[...note.matchAll(/(\d+(?:[.,]\d+)?)\s*%\s*1RM/gi)].map(m=>Number(m[1].replace(',','.')));
+  if(/%\s*1RM/i.test(note)){
+    if(!percentMatches.length||percentMatches.some(v=>!Number.isFinite(v)||v<=0||v>100))return null;
+    const bw=Number(s.bodyweight);
+    if(lift==='pullup'&&(!Number.isFinite(bw)||bw<=0))return null;
+    return {lift,sets:Array.from({length:sets},(_,i)=>{
+      let load=max*percentMatches[Math.min(i,percentMatches.length-1)]/100;
+      if(lift==='pullup')load-=bw;
+      load=roundLoad(load);
+      return {set:i+1,minLoad:load,maxLoad:load,drop:0};
+    })};
+  }
+  const previousDrop=note.match(/[-−]\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:del\s+)?peso/i);
+  if(previousDrop){
+    const reduction=Number(previousDrop[1].replace(',','.'));
+    const previous=idx>0?exercises[idx-1]:null;
+    if(!previous||reduction<=0||reduction>=100)return null;
+    const previousData=calculateImportedLoads(previous,idx-1,exercises,depth+1);
+    if(!previousData?.sets?.length||previousData.lift!==lift)return null;
+    const last=previousData.sets[previousData.sets.length-1],factor=1-reduction/100;
+    const bw=lift==='pullup'?Number(s.bodyweight):0;
+    if(lift==='pullup'&&(!Number.isFinite(bw)||bw<=0))return null;
+    const convert=value=>roundLoad(((lift==='pullup'?value+bw:value)*factor)-(lift==='pullup'?bw:0));
+    const minLoad=convert(last.minLoad),maxLoad=convert(last.maxLoad);
+    return {lift,sets:Array.from({length:sets},(_,i)=>({set:i+1,minLoad,maxLoad,drop:reduction}))};
+  }
   const reps=parseSimpleRange(ex.reps);
   if(!reps||reps[0]<1||reps[1]>10)return null;
-
-  const note=String(ex.notes||'');
-
-  // Se la scheda prescrive esplicitamente percentuali del massimale nelle note,
-  // non sostituiamo tali indicazioni con una stima RPE potenzialmente diversa.
-  if(/\d+(?:[.,]\d+)?\s*%\s*1RM/i.test(note))return null;
-
   let baseRpe;
-
   if(ex.rpe_start!==undefined||ex.rpe_end!==undefined){
-    const rpeStart=parseSimpleRange(ex.rpe_start);
-    const rpeEnd=parseSimpleRange(ex.rpe_end??ex.rpe_start);
-
-    // Per non inventare una distribuzione dell'RPE tra le serie, il calcolo
-    // automatico è applicato solo quando inizio e fine indicano lo stesso RPE.
-    if(!rpeStart||!rpeEnd||
-       rpeStart[0]!==rpeStart[1]||
-       rpeEnd[0]!==rpeEnd[1]||
-       rpeStart[0]!==rpeEnd[0])return null;
-
+    const rpeStart=parseSimpleRange(ex.rpe_start),rpeEnd=parseSimpleRange(ex.rpe_end??ex.rpe_start);
+    if(!rpeStart||!rpeEnd||rpeStart[0]!==rpeStart[1]||rpeEnd[0]!==rpeEnd[1]||rpeStart[0]!==rpeEnd[0])return null;
     baseRpe=rpeStart[0];
-  }else{
-    baseRpe=Number(String(ex.rpe??'').replace(',','.'));
-  }
-
+  }else baseRpe=Number(String(ex.rpe??'').replace(',','.'));
   if(!Number.isFinite(baseRpe))return null;
-
   let rpeValues=[];
-  let dropPercent=0;
-
-  const sequenceMatch=note.match(
-    /rpe\s*((?:\d+(?:[.,]\d+)?\s*[-–]\s*)+\d+(?:[.,]\d+)?)/i
-  );
-  if(sequenceMatch){
-    rpeValues=sequenceMatch[1]
-      .split(/[-–]/)
-      .map(v=>Number(v.trim().replace(',','.')));
-  }
-
-  const dropMatch=note.match(
-    /drop(?:\s+del)?\s*(\d+(?:[.,]\d+)?)\s*%/i
-  );
-  if(dropMatch){
-    dropPercent=Number(dropMatch[1].replace(',','.'));
-    if(dropPercent<=0||dropPercent>=100)return null;
-  }
-
-  // "Ascending to" non definisce da solo la progressione tra le serie:
-  // non viene inventata una distribuzione dell'RPE.
+  const sequenceMatch=note.match(/rpe\s*((?:\d+(?:[.,]\d+)?\s*[-–]\s*)+\d+(?:[.,]\d+)?)/i);
+  if(sequenceMatch)rpeValues=sequenceMatch[1].split(/[-–]/).map(v=>Number(v.trim().replace(',','.')));
+  const legacyDropMatch=note.match(/drop(?:\s+del)?\s*(\d+(?:[.,]\d+)?)\s*%/i);
+  const legacyDrop=legacyDropMatch?Number(legacyDropMatch[1].replace(',','.')):0;
+  if(legacyDrop&&(legacyDrop<=0||legacyDrop>=100))return null;
   if(/ascending\s+to/i.test(note))return null;
-
   if(!rpeValues.length)rpeValues=Array(sets).fill(baseRpe);
-
-  if(dropPercent){
+  if(legacyDrop){
     if(lift==='pullup'||rpeValues.length!==sets-1)return null;
   }else{
     if(rpeValues.length>sets)return null;
-    while(rpeValues.length<sets){
-      rpeValues.push(rpeValues[rpeValues.length-1]);
-    }
+    while(rpeValues.length<sets)rpeValues.push(rpeValues[rpeValues.length-1]);
   }
-
   const bw=Number(s.bodyweight);
   if(lift==='pullup'&&(!Number.isFinite(bw)||bw<=0))return null;
-
   const results=[];
   for(let i=0;i<sets;i++){
     const previous=results[i-1];
-
-    if(dropPercent&&i===sets-1){
-      const factor=1-dropPercent/100;
-      results.push({
-        set:i+1,rpe:null,
-        minLoad:roundLoad(previous.minLoad*factor),
-        maxLoad:roundLoad(previous.maxLoad*factor),
-        drop:dropPercent
-      });
+    if(legacyDrop&&i===sets-1){
+      const factor=1-legacyDrop/100;
+      results.push({set:i+1,rpe:null,minLoad:roundLoad(previous.minLoad*factor),maxLoad:roundLoad(previous.maxLoad*factor),drop:legacyDrop});
       continue;
     }
-
-    const rpe=rpeValues[i];
-    const row=RPE_TABLE[Number(rpe.toFixed(1))];
+    const rpe=rpeValues[i],row=RPE_TABLE[Number(rpe.toFixed(1))];
     if(!row)return null;
-
     const percentages=[];
     for(let rep=reps[0];rep<=reps[1];rep++){
       if(!Number.isInteger(rep)||rep<1||rep>10)return null;
       percentages.push(row[rep-1]);
     }
-
     const loads=percentages.map(pct=>max*pct/100);
-    let minLoad=roundLoad(Math.min(...loads));
-    let maxLoad=roundLoad(Math.max(...loads));
-
-    if(lift==='pullup'){
-      minLoad=roundLoad(minLoad-bw);
-      maxLoad=roundLoad(maxLoad-bw);
-    }
+    let minLoad=roundLoad(Math.min(...loads)),maxLoad=roundLoad(Math.max(...loads));
+    if(lift==='pullup'){minLoad=roundLoad(minLoad-bw);maxLoad=roundLoad(maxLoad-bw);}
     results.push({set:i+1,rpe,minLoad,maxLoad,drop:0});
   }
-
   return {lift,sets:results};
 }
 function formatImportedLoad(setResult,lift){
@@ -1421,9 +1388,9 @@ function formatImportedLoad(setResult,lift){
   }
   return a===b?`${fmt(a)} kg`:`${fmt(a)}–${fmt(b)} kg`;
 }
-function importedExerciseMarkup(ex,idx,mode){
+function importedExerciseMarkup(ex,idx,mode,exercises=[]){
   const setCount=Math.max(0,Math.min(Number(ex.sets)||0,12));
-  const loadData=calculateImportedLoads(ex);
+  const loadData=calculateImportedLoads(ex,idx,exercises);
   let loadMarkup='';
 
   if(loadData){
@@ -1538,7 +1505,7 @@ function renderProgram(){
   $('programExercises').innerHTML=dayData
     ?dayData.exercises.map((e,i)=>plan.type==='builtin'
       ?exerciseMarkup(e,i,'view')
-      :importedExerciseMarkup(e,i,'view')).join('')
+      :importedExerciseMarkup(e,i,'view',dayData.exercises)).join('')
     :'<div class="empty">Nessun esercizio disponibile per questa giornata.</div>';
 }
 
@@ -1549,7 +1516,7 @@ function renderDiary(){
   $('diaryExercises').innerHTML=dayData
     ?dayData.exercises.map((e,i)=>plan.type==='builtin'
       ?exerciseMarkup(e,i,'diary')
-      :importedExerciseMarkup(e,i,'diary')).join('')
+      :importedExerciseMarkup(e,i,'diary',dayData.exercises)).join('')
     :'<div class="empty">Nessun esercizio disponibile per questa giornata.</div>';
 
   $('diaryStatus').textContent=`${plan.name} · Settimana ${diaryWeek} · ${dayData?.dayLabel||diaryDay}`;
