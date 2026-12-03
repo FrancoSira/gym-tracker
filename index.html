@@ -33,15 +33,16 @@
 
 /* 02 - PASTEL: VERDE SALVIA / LILLA */
 :root[data-theme="pastel"]{
-  --bg:#f1f0ec;
-  --panel:#ffffff;
-  --panel2:#e8e4ed;
-  --line:#d8d1df;
-  --text:#373442;
-  --muted:#777181;
-  --accent:#91ad98;
-  --accent2:#b9a5ca;
-  --shadow:0 12px 32px #4c405014;
+  --bg:#f2eff6;
+  --panel:#fffdfd;
+  --panel2:#e8e1ef;
+  --line:#d7cbe1;
+  --text:#40374a;
+  --muted:#7c7185;
+  --accent:#a58abd;
+  --accent2:#9db8a2;
+  --warn:#9db8a2;
+  --shadow:0 12px 32px #55436416;
 }
 
 /* 03 - OCEAN */
@@ -272,6 +273,25 @@
   border-color: var(--line);
 }
 
+
+
+/* Rifiniture cromatiche specifiche del tema Pastel */
+:root[data-theme="pastel"] body {
+  background: var(--bg);
+}
+:root[data-theme="pastel"] .logo {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #40374a;
+}
+:root[data-theme="pastel"] .notice {
+  border-color: #d7cbe1;
+  background: #eee8f5;
+  color: #665678;
+}
+:root[data-theme="pastel"] .btn:not(.secondary):not(.ghost) {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #40374a;
+}
 </style>
 </head>
 <body>
@@ -317,11 +337,11 @@
 
     <button class="theme-option" type="button" data-theme-choice="pastel">
       <span class="theme-preview">
-        <i style="background:#f1f0ec"></i>
-        <i style="background:#ffffff"></i>
-        <i style="background:#b9a5ca"></i>
+        <i style="background:#f2eff6"></i>
+        <i style="background:#fffdfd"></i>
+        <i style="background:#a58abd"></i>
       </span>
-      <span><strong>Pastel</strong><small>Verde salvia / Lilla</small></span>
+      <span><strong>Pastel</strong><small>Lilla / Verde salvia</small></span>
     </button>
 
     <button class="theme-option" type="button" data-theme-choice="ocean">
@@ -1202,19 +1222,13 @@ const RPE_TABLE={
 };
 
 function identifyLift(ex){
-  const name=String(ex.name||'').toLowerCase().replace(/[–‑]/g,'-').trim();
-
-  if(name.includes('bench press')||name==='bench'||name.includes('panca'))return 'bench';
-  if(name.includes('pull-up')||name.includes('pullup')||
-     name.includes('chin-up')||name.includes('trazioni'))return 'pullup';
-
-  const squatAccessory=/belt|bulgar|split|hack|goblet|sissy/i.test(name);
-  if(name.includes('squat')&&!squatAccessory)return 'squat';
-
-  const deadliftAccessory=/romanian|rdl|rumeno/i.test(name);
-  if((name.includes('deadlift')||name.includes('stacco'))&&!deadliftAccessory)return 'deadlift';
-
-  return null;
+ const name=String(ex?.name||'').toLowerCase().replace(/[–‑−]/g,'-').replace(/\s+/g,' ').trim();
+ if(['barbell bench press','bench press','bench','panca','panca piana','panca piana bilanciere'].includes(name))return 'bench';
+ if(['pull-up','pull up','pullup','chin-up','chin up','chinup','trazioni'].includes(name))return 'pullup';
+ // Solo squat tradizionale: tutte le varianti restano escluse.
+ if(['squat','back squat','barbell squat','barbell back squat','high bar squat','low bar squat','squat bilanciere'].includes(name))return 'squat';
+ if(['deadlift','conventional deadlift','barbell deadlift','stacco','stacco da terra'].includes(name))return 'deadlift';
+ return null;
 }
 
 function parseSimpleRange(value){
@@ -1238,65 +1252,46 @@ function formatLoad(value){
   return Number(value.toFixed(1)).toString();
 }
 
-function calculateSuggestedLoad(ex,p){
-  const lift=identifyLift(ex);
-  if(!lift)return null;
-
-  const s=readStore();
-  const max=Number(s.maxes[lift]);
-
-  if(!Number.isFinite(max)||max<=0)return null;
-
-  const reps=parseSimpleRange(p.reps);
-  if(!reps||reps[0]<1||reps[1]>10)return null;
-
-  const rpeStart=Number(p.rpe_start);
-  const rpeEnd=Number(p.rpe_end||p.rpe_start);
-
-  if(!Number.isFinite(rpeStart)||!Number.isFinite(rpeEnd))return null;
-
-  const minRpe=Math.min(rpeStart,rpeEnd);
-  const maxRpe=Math.max(rpeStart,rpeEnd);
-
-  const percentages=[];
-
-  for(let rpe=minRpe;rpe<=maxRpe+0.001;rpe+=0.5){
-    const row=RPE_TABLE[Number(rpe.toFixed(1))];
-    if(!row)return null;
-
-    for(let rep of new Set(reps)){
-      if(!Number.isInteger(rep)||rep<1||rep>10)return null;
-      percentages.push(row[rep-1]);
-    }
-  }
-
-  if(!percentages.length)return null;
-
-  let loads=percentages.map(pct=>max*pct/100);
-  let minLoad=roundLoad(Math.min(...loads));
-  let maxLoad=roundLoad(Math.max(...loads));
-
-  if(lift==='pullup'){
-    const bw=Number(s.bodyweight);
-    if(!Number.isFinite(bw)||bw<=0)return null;
-
-    minLoad=roundLoad(minLoad-bw);
-    maxLoad=roundLoad(maxLoad-bw);
-
-    if(minLoad>=0){
-      return `+${formatLoad(minLoad)}–+${formatLoad(maxLoad)} kg di sovraccarico`;
-    }
-
-    if(maxLoad<0){
-      return `${formatLoad(Math.abs(maxLoad))}–${formatLoad(Math.abs(minLoad))} kg di assistenza`;
-    }
-
-    return `da ${formatLoad(Math.abs(minLoad))} kg di assistenza a +${formatLoad(maxLoad)} kg`;
-  }
-
-  return minLoad===maxLoad
-    ?`${formatLoad(minLoad)} kg`
-    :`${formatLoad(minLoad)}–${formatLoad(maxLoad)} kg`;
+function getLiftMax(lift,store){const max=Number(store.maxes?.[lift]);return Number.isFinite(max)&&max>0?max:null;}
+function formatSuggestedLoadRange(minLoad,maxLoad,lift,store){
+ if(lift==='pullup'){
+  const bw=Number(store.bodyweight);if(!Number.isFinite(bw)||bw<=0)return null;
+  const min=roundLoad(minLoad-bw),max=roundLoad(maxLoad-bw);
+  if(min===max)return min>=0?`+${formatLoad(min)} kg di sovraccarico`:`${formatLoad(Math.abs(min))} kg di assistenza`;
+  if(min>=0)return `+${formatLoad(min)}–+${formatLoad(max)} kg di sovraccarico`;
+  if(max<0)return `${formatLoad(Math.abs(max))}–${formatLoad(Math.abs(min))} kg di assistenza`;
+  return `da ${formatLoad(Math.abs(min))} kg di assistenza a +${formatLoad(max)} kg`;
+ }
+ const min=roundLoad(minLoad),max=roundLoad(maxLoad);return min===max?`${formatLoad(min)} kg`:`${formatLoad(min)}–${formatLoad(max)} kg`;
+}
+function calculatePrescriptionLoadData(ex,p,pi=0,ps=[p],depth=0){
+ if(depth>5)return null;const lift=identifyLift(ex);if(!lift)return null;
+ const store=readStore(),max=getLiftMax(lift,store);if(!max)return null;
+ const sets=Math.max(1,Math.min(Number(p.working_sets)||1,12)),note=String(p.notes||'');
+ const percentMatches=[...note.matchAll(/(\d+(?:[.,]\d+)?)\s*%\s*1RM/gi)].map(m=>Number(m[1].replace(',','.')));
+ if(/%\s*1RM/i.test(note)){
+  if(!percentMatches.length||percentMatches.some(v=>!Number.isFinite(v)||v<=0||v>100))return null;
+  return {lift,sets:Array.from({length:sets},(_,i)=>{const load=max*percentMatches[Math.min(i,percentMatches.length-1)]/100;return {minLoad:load,maxLoad:load};})};
+ }
+ const dropMatch=note.match(/[-−]\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:del\s+)?peso/i);
+ if(dropMatch){
+  const reduction=Number(dropMatch[1].replace(',','.')),previous=pi>0?ps[pi-1]:null;
+  if(!previous||reduction<=0||reduction>=100)return null;
+  const previousData=calculatePrescriptionLoadData(ex,previous,pi-1,ps.slice(0,pi),depth+1);
+  if(!previousData?.sets?.length)return null;
+  const last=previousData.sets[previousData.sets.length-1],factor=1-reduction/100;
+  return {lift,sets:Array.from({length:sets},()=>({minLoad:last.minLoad*factor,maxLoad:last.maxLoad*factor}))};
+ }
+ const reps=parseSimpleRange(p.reps);if(!reps||reps[0]<1||reps[1]>10)return null;
+ const rpeStart=parseSimpleRange(p.rpe_start),rpeEnd=parseSimpleRange(p.rpe_end??p.rpe_start);if(!rpeStart||!rpeEnd)return null;
+ const minRpe=Math.min(rpeStart[0],rpeStart[1],rpeEnd[0],rpeEnd[1]),maxRpe=Math.max(rpeStart[0],rpeStart[1],rpeEnd[0],rpeEnd[1]),percentages=[];
+ for(let rpe=minRpe;rpe<=maxRpe+0.001;rpe+=0.5){const row=RPE_TABLE[Number(rpe.toFixed(1))];if(!row)return null;for(const rep of new Set(reps)){if(!Number.isInteger(rep)||rep<1||rep>10)return null;percentages.push(row[rep-1]);}}
+ if(!percentages.length)return null;const loads=percentages.map(pct=>max*pct/100),minLoad=Math.min(...loads),maxLoad=Math.max(...loads);
+ return {lift,sets:Array.from({length:sets},()=>({minLoad,maxLoad}))};
+}
+function calculateSuggestedLoad(ex,p,pi=0,ps=[p]){
+ const data=calculatePrescriptionLoadData(ex,p,pi,ps);if(!data?.sets?.length)return null;const store=readStore();
+ return data.sets.map((set,i)=>{const value=formatSuggestedLoadRange(set.minLoad,set.maxLoad,data.lift,store);return value?`Serie ${i+1}: ${value}`:null;}).filter(Boolean).join(' · ')||null;
 }
 
 
@@ -1491,7 +1486,7 @@ function exerciseMarkup(ex,idx,mode){
 
     ${ps.map((p,pi)=>{
       let n=Number(p.working_sets)||0;
-      let suggestedLoad=calculateSuggestedLoad(ex,p);
+      let suggestedLoad=calculateSuggestedLoad(ex,p,pi,ps);
 
       return `<div class="prescription">
         <h4>${ps.length>1?'PROTOCOLLO '+(pi+1):'PRESCRIZIONE'}</h4>
