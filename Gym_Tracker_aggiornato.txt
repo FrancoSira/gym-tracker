@@ -273,6 +273,25 @@
   border-color: var(--line);
 }
 
+
+
+/* Rifiniture cromatiche specifiche del tema Pastel */
+:root[data-theme="pastel"] body {
+  background: var(--bg);
+}
+:root[data-theme="pastel"] .logo {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #40374a;
+}
+:root[data-theme="pastel"] .notice {
+  border-color: #d7cbe1;
+  background: #eee8f5;
+  color: #665678;
+}
+:root[data-theme="pastel"] .btn:not(.secondary):not(.ghost) {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #40374a;
+}
 </style>
 </head>
 <body>
