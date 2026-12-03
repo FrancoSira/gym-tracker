@@ -405,7 +405,7 @@
   </div>
 </header>
 <section class="page active" id="page-home">
-<div class="hero"><div class="card hero-main"><div class="eyebrow">PROGRAMMA ATTIVO</div><h2 id="homePlanTitle">JN Pure BB – Bullmastiff</h2><p id="homePlanMeta">Programmazione di 9 settimane organizzata in cinque giornate di allenamento e tre blocchi di progressione.</p><div class="chips"><span class="chip">9 settimane</span><span class="chip">5 giornate</span><span class="chip">3 blocchi</span></div><div class="row"><span class="muted" style="font-size:12px">Avanzamento registrato</span><b id="homeProgress">0%</b></div><div class="progress" style="margin:8px 0 18px"><span id="homeProgressBar" style="width:0%"></span></div><button class="btn" onclick="go('diary')">Apri il diario →</button></div><div class="card"><div class="eyebrow">PROSSIMO ALLENAMENTO</div><h2 id="homeNextWorkout" style="margin:12px 0 4px">PUSH</h2><p class="muted" id="homeNextSubtitle" style="font-size:13px;margin:0 0 18px">Allenamento previsto</p><div class="row"><span class="muted" style="font-size:12px">Settimana</span><b id="homeWeek">1 / 9</b></div><div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">Esercizi previsti</span><b id="homeNextSets">—</b></div><button class="btn secondary" id="homeNextButton" style="width:100%;margin-top:22px" onclick="openNextWorkout()">Vedi programmazione</button></div></div>
+<div class="hero"><div class="card hero-main"><div class="eyebrow">PROGRAMMA ATTIVO</div><h2 id="homePlanTitle">JN Pure BB – Bullmastiff</h2><p id="homePlanMeta">Programmazione di 9 settimane organizzata in cinque giornate di allenamento e tre blocchi di progressione.</p><div class="chips"><span class="chip" id="homePlanWeeks">9 settimane</span><span class="chip" id="homePlanDays">5 giornate</span><span class="chip" id="homePlanBlocks">3 blocchi</span></div><div class="row"><span class="muted" style="font-size:12px">Avanzamento registrato</span><b id="homeProgress">0%</b></div><div class="progress" style="margin:8px 0 18px"><span id="homeProgressBar" style="width:0%"></span></div><button class="btn" onclick="go('diary')">Apri il diario →</button></div><div class="card"><div class="eyebrow">PROSSIMO ALLENAMENTO</div><h2 id="homeNextWorkout" style="margin:12px 0 4px">PUSH</h2><p class="muted" id="homeNextSubtitle" style="font-size:13px;margin:0 0 18px">Allenamento previsto</p><div class="row"><span class="muted" style="font-size:12px">Settimana</span><b id="homeWeek">1 / 9</b></div><div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">Esercizi previsti</span><b id="homeNextSets">—</b></div><button class="btn secondary" id="homeNextButton" style="width:100%;margin-top:22px" onclick="openNextWorkout()">Vedi programmazione</button></div></div>
 <div class="grid stats"><div class="card"><div class="stat-label">Settimana corrente</div><div class="stat-num" id="statWeek">01/09</div><div class="stat-sub">Programmazione selezionata</div></div><div class="card"><div class="stat-label">Allenamenti registrati</div><div class="stat-num" id="statWorkouts">0</div><div class="stat-sub">Sessioni salvate</div></div><div class="card"><div class="stat-label">Serie registrate</div><div class="stat-num" id="statSets">0</div><div class="stat-sub">Nel diario</div></div><div class="card"><div class="stat-label">Carico totale</div><div class="stat-num" id="statVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div></div>
 <div class="section-head"><div><h2 id="dashboardDaysTitle">Le giornate</h2><p>Seleziona una giornata per consultare gli esercizi.</p></div></div><div class="grid days" id="homeDays"></div>
 </section>
@@ -907,11 +907,14 @@ function updatePlanHeadings(){
   const weeks=getPlanWeekCount(plan);
   const days=plan.type==='builtin'?5:Math.max(0,...(plan.weeks||[]).map(w=>(w.days||[]).length));
   const blocks=plan.type==='builtin'?3:new Set((plan.weeks||[]).map(w=>w.blockIndex)).size;
-  const meta=`${weeks} settimane · ${days} giornate · ${blocks} blocchi`;
+  const meta=weeks+' settimane · '+days+' giornate · '+blocks+' blocchi';
   if($('programPlanTitle'))$('programPlanTitle').textContent=plan.name;
   if($('programPlanMeta'))$('programPlanMeta').textContent=meta;
   if($('homePlanTitle'))$('homePlanTitle').textContent=plan.name;
-  if($('homePlanMeta'))$('homePlanMeta').textContent=`Programmazione di ${weeks} settimane organizzata in ${days} giornate e ${blocks} blocchi.`;
+  if($('homePlanMeta'))$('homePlanMeta').textContent='Programmazione di '+weeks+' settimane organizzata in '+days+' giornate e '+blocks+' blocchi.';
+  if($('homePlanWeeks'))$('homePlanWeeks').textContent=weeks+' settimane';
+  if($('homePlanDays'))$('homePlanDays').textContent=days+' giornate';
+  if($('homePlanBlocks'))$('homePlanBlocks').textContent=blocks+' blocchi';
 }
 function refreshProgramSelectors(){
   const plan=getActivePlan();
