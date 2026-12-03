@@ -1712,7 +1712,7 @@ function saveWorkout(){
     );
     const reps=repsInput?.value||'';
     const done=!!draft[`${prefix}-done`];
-    if(inp.value!==''||reps!==''||done){
+    if(Number(inp.value)>0||Number(reps)>0||done){
       sets.push({
         exercise:exercises[exIndex]?.name||'Esercizio non identificato',
         weight:Number(inp.value)||0,
