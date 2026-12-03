@@ -275,6 +275,19 @@
 
 
 
+.lift-chart-card{margin-bottom:18px}
+.lift-chart-wrap{position:relative;width:100%;min-height:250px}
+#liftChart{display:block;width:100%;height:auto;min-height:220px;overflow:visible}
+.lift-chart-tooltip{position:absolute;z-index:5;pointer-events:none;background:var(--text);color:var(--bg);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;box-shadow:var(--shadow);white-space:nowrap;transform:translate(-50%,-115%)}
+.lift-chart-tooltip[hidden]{display:none}
+.lift-chart-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:4 5}
+.lift-chart-axis{fill:var(--muted);font-size:11px}
+.lift-chart-line{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.lift-chart-point{fill:var(--panel);stroke:var(--accent);stroke-width:3;cursor:pointer}
+.lift-chart-point:focus{outline:none;stroke:var(--accent2);stroke-width:5}
+:root[data-theme] .lift-chart-tooltip{background:var(--text);color:var(--bg)}
+@media(max-width:520px){.lift-chart-wrap{min-height:210px}#liftChart{min-height:200px}.lift-chart-axis{font-size:10px}}
+
 /* Rifiniture cromatiche specifiche del tema Pastel */
 :root[data-theme="pastel"] body {
   background: var(--bg);
@@ -513,7 +526,25 @@
   </div>
 </section>
 
-<section class="page" id="page-progress"><div class="section-head" style="margin-top:0"><div><h2>Progressi</h2><p>Riepilogo dei dati registrati nel diario.</p></div></div><div class="grid stats"><div class="card"><div class="stat-label">Sessioni salvate</div><div class="stat-num" id="pWorkouts">0</div></div><div class="card"><div class="stat-label">Serie completate</div><div class="stat-num" id="pSets">0</div></div><div class="card"><div class="stat-label">Volume complessivo</div><div class="stat-num" id="pVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div><div class="card"><div class="stat-label">Esercizi registrati</div><div class="stat-num" id="pExercises">0</div></div></div><div class="card"><h3 style="margin-top:0">Storico allenamenti</h3><div id="history" class="file-list"><div class="empty">Non hai ancora salvato allenamenti. Vai nel Diario palestra per iniziare.</div></div></div></section>
+<section class="page" id="page-progress">
+  <div class="section-head" style="margin-top:0"><div><h2>Progressi</h2><p>Riepilogo dei dati registrati nel diario.</p></div></div>
+  <div class="card lift-chart-card">
+    <div class="row" style="flex-wrap:wrap;margin-bottom:14px">
+      <div><h3 style="margin:0 0 4px">Andamento dei carichi massimi</h3><p class="muted" style="font-size:12px;margin:0">Top set settimanale: peso massimo e ripetizioni eseguite.</p></div>
+      <select class="select" id="progressLiftSelect" aria-label="Seleziona esercizio">
+        <option value="bench" selected>Panca</option>
+        <option value="squat">Squat</option>
+        <option value="pullup">Trazioni</option>
+      </select>
+    </div>
+    <div id="liftChartSummary" class="muted" style="font-size:12px;margin-bottom:8px"></div>
+    <div id="liftChartWrap" class="lift-chart-wrap">
+      <svg id="liftChart" viewBox="0 0 760 310" role="img" aria-label="Grafico del carico massimo per settimana"></svg>
+      <div id="liftChartTooltip" class="lift-chart-tooltip" hidden></div>
+    </div>
+    <div id="liftChartEmpty" class="empty" hidden>Nessun dato registrato per questo esercizio. Registra un allenamento nel diario per visualizzare l'andamento.</div>
+  </div>
+  <div class="grid stats"><div class="card"><div class="stat-label">Sessioni salvate</div><div class="stat-num" id="pWorkouts">0</div></div><div class="card"><div class="stat-label">Serie completate</div><div class="stat-num" id="pSets">0</div></div><div class="card"><div class="stat-label">Volume complessivo</div><div class="stat-num" id="pVolume">0</div><div class="stat-sub">kg × ripetizioni</div></div><div class="card"><div class="stat-label">Esercizi registrati</div><div class="stat-num" id="pExercises">0</div></div></div><div class="card"><h3 style="margin-top:0">Storico allenamenti</h3><div id="history" class="file-list"><div class="empty">Non hai ancora salvato allenamenti. Vai nel Diario palestra per iniziare.</div></div></div></section>
 <div class="footer-note">GYM TRACKER · PROTOTIPO INTERATTIVO · NON ANCORA COLLEGATO A UN DATABASE CLOUD</div>
 </main></div>
 <nav class="mobile-nav" id="mobileNav"><button data-page="home" class="active"><span>⌂</span>Home</button><button data-page="import"><span>⇧</span>Importa</button><button data-page="library"><span>▤</span>Schede</button><button data-page="program"><span>▦</span>Programma</button><button data-page="diary"><span>⚒</span>Diario</button><button data-page="progress"><span>⌁</span>Progressi</button></nav>
@@ -1740,8 +1771,95 @@ function updateStats(){
   updateNextWorkoutDashboard();
   updatePlanHeadings();
 }
+function getProgressLiftSeries(lift,store=readStore()){
+  const plan=getActivePlan();
+  const totalWeeks=getPlanWeekCount(plan);
+  const weekly=new Map();
+  const bodyweight=Number(store.bodyweight)||0;
+  (store.logs||[]).forEach(log=>{
+    if(getLogPlanId(log)!==plan.id)return;
+    const weekNumber=Number(log.week);
+    if(!Number.isInteger(weekNumber)||weekNumber<1||weekNumber>totalWeeks)return;
+    (log.sets||[]).forEach(set=>{
+      if(identifyLift({name:set.exercise})!==lift)return;
+      const reps=Number(set.reps),loggedWeight=Number(set.weight);
+      if(!Number.isFinite(reps)||reps<=0||!Number.isFinite(loggedWeight)||loggedWeight<0)return;
+      // Nel diario delle trazioni si inserisce il sovraccarico esterno:
+      // il carico totale sollevato comprende anche il peso corporeo.
+      const weight=lift==='pullup'?loggedWeight+bodyweight:loggedWeight;
+      if(weight<=0)return;
+      const current=weekly.get(weekNumber);
+      if(!current||weight>current.weight||(weight===current.weight&&reps>current.reps)){
+        weekly.set(weekNumber,{week:weekNumber,weight,reps});
+      }
+    });
+  });
+  return [...weekly.values()].sort((a,b)=>a.week-b.week);
+}
+function renderLiftChart(){
+  const lift=$('progressLiftSelect')?.value||'bench';
+  const labels={bench:'Panca',squat:'Squat',pullup:'Trazioni'};
+  const store=readStore();
+  const series=getProgressLiftSeries(lift,store);
+  const totalWeeks=Math.max(1,getPlanWeekCount(getActivePlan()));
+  const svg=$('liftChart'),empty=$('liftChartEmpty'),wrap=$('liftChartWrap');
+  const tooltip=$('liftChartTooltip');
+  $('liftChartSummary').textContent=series.length
+    ?`${labels[lift]} · ${series.length} settimane con dati registrati`
+    :'';
+  if(!series.length){
+    svg.innerHTML='';
+    wrap.style.display='none';
+    empty.hidden=false;
+    tooltip.hidden=true;
+    return;
+  }
+  wrap.style.display='';
+  empty.hidden=true;
+  const W=760,H=310,L=62,R=22,T=22,B=48,PW=W-L-R,PH=H-T-B;
+  const minValue=Math.min(...series.map(p=>p.weight));
+  const maxValue=Math.max(...series.map(p=>p.weight));
+  const step=Math.max(2.5,Math.ceil((maxValue-minValue)/4/2.5)*2.5);
+  const yMin=Math.max(0,Math.floor((minValue-step)/step)*step);
+  const yMax=Math.ceil((maxValue+step)/step)*step||step;
+  const x=week=>L+(totalWeeks===1?PW/2:(week-1)/(totalWeeks-1))*PW;
+  const y=value=>T+(yMax-value)/(yMax-yMin||1)*PH;
+  const ticks=5;
+  let grid='';
+  for(let i=0;i<ticks;i++){
+    const value=yMin+(yMax-yMin)*i/(ticks-1),yy=y(value);
+    grid+=`<line class="lift-chart-grid" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}"></line><text class="lift-chart-axis" x="${L-12}" y="${yy+4}" text-anchor="end">${formatLoad(value)}</text>`;
+  }
+  for(let w=1;w<=totalWeeks;w++){
+    const xx=x(w);
+    grid+=`<line class="lift-chart-grid" x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" opacity=".28"></line><text class="lift-chart-axis" x="${xx}" y="${H-18}" text-anchor="middle">W${w}</text>`;
+  }
+  const points=series.map(p=>({ ...p,cx:x(p.week),cy:y(p.weight)}));
+  const pathData=points.map((p,i)=>`${i?'L':'M'} ${p.cx} ${p.cy}`).join(' ');
+  const circles=points.map(p=>`<circle class="lift-chart-point" tabindex="0" role="img" aria-label="Settimana ${p.week}: ${formatLoad(p.weight)} kg per ${p.reps} ripetizioni" data-week="${p.week}" data-weight="${formatLoad(p.weight)}" data-reps="${p.reps}" cx="${p.cx}" cy="${p.cy}" r="6"><title>Week ${p.week}: ${formatLoad(p.weight)} kg × ${p.reps} rip.</title></circle>`).join('');
+  svg.innerHTML=`<g>${grid}</g><path class="lift-chart-line" d="${pathData}"></path>${circles}<text class="lift-chart-axis" x="${L}" y="13">kg</text>`;
+  const showTooltip=point=>{
+    const rect=wrap.getBoundingClientRect();
+    const svgRect=svg.getBoundingClientRect();
+    const cx=Number(point.getAttribute('cx'))/W*svgRect.width+(svgRect.left-rect.left);
+    const cy=Number(point.getAttribute('cy'))/H*svgRect.height+(svgRect.top-rect.top);
+    tooltip.innerHTML=`Week ${point.dataset.week}<br><strong>${point.dataset.weight} kg · ${point.dataset.reps} rip.</strong>`;
+    tooltip.style.left=`${cx}px`;
+    tooltip.style.top=`${cy}px`;
+    tooltip.hidden=false;
+  };
+  svg.querySelectorAll('.lift-chart-point').forEach(point=>{
+    point.addEventListener('mouseenter',()=>showTooltip(point));
+    point.addEventListener('mousemove',()=>showTooltip(point));
+    point.addEventListener('mouseleave',()=>{tooltip.hidden=true;});
+    point.addEventListener('focus',()=>showTooltip(point));
+    point.addEventListener('blur',()=>{tooltip.hidden=true;});
+  });
+}
+$('progressLiftSelect').addEventListener('change',renderLiftChart);
 function renderProgress(){
   updateStats();
+  renderLiftChart();
   const logs=readStore().logs.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   $('history').innerHTML=logs.length?logs.map(l=>{
     const planName=l.planName||getPlanName(getLogPlanId(l));
