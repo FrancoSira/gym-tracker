@@ -817,7 +817,13 @@ function getNextWorkout(plan=getActivePlan(),store=readStore(),fromWeek=null,fro
 
 function updateNextWorkoutDashboard(){
   const plan=getActivePlan();
-  const next=getNextWorkout(plan,readStore());
+  const store=readStore();
+  const latestLog=store.logs
+    .filter(log=>getLogPlanId(log)===plan.id)
+    .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  const next=latestLog
+    ?getNextWorkout(plan,store,latestLog.week,latestLog.day)
+    :getNextWorkout(plan,store);
   const title=$('homeNextWorkout'),subtitle=$('homeNextSubtitle');
   const weekLabel=$('homeWeek'),exerciseCount=$('homeNextSets'),button=$('homeNextButton');
   if(!title||!subtitle||!weekLabel||!exerciseCount||!button)return;
